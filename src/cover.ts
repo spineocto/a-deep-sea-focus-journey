@@ -32,3 +32,16 @@ export const COVER_TIMELINE = {
 } as const;
 
 export const COVER_SESSION_KEY = 'dsfj-cover-seen';
+
+/**
+ * Back cover (ending): the last page holds, the board swings shut, then it
+ * waits for a key or click to surface. Milliseconds from the start.
+ */
+export const BACK_COVER_TIMELINE = {
+  /** Ignore input this long, so the click that closed the card doesn't skip it. */
+  inputAfter: 500,
+  closeAt: 1800,
+  closedAt: 1800 + 2600,
+  /** Fade-out after the player surfaces. */
+  leaveMs: 1200,
+} as const;

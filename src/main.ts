@@ -23,7 +23,7 @@ import {
 import { CREATURE_ART } from './creature-art.js';
 import paperUrl from '../art/out/paper.webp';
 import { renderPageHtml, sampleDiveLogPage, exportPagePng, escapeHtml } from './dive-log-render.js';
-import { shouldShowCover, COVER_TIMELINE, COVER_SESSION_KEY } from './cover.js';
+import { shouldShowCover, COVER_TIMELINE, COVER_SESSION_KEY, BACK_COVER_TIMELINE } from './cover.js';
 import { wrapText } from './dive-log.js';
 import { formatLogDate, logFilename, type DiveLogPage } from './dive-log.js';
 import { eyeCaption } from './session.js';
@@ -48,6 +48,12 @@ let previousState: AppState | null = null;
 let previousCodexCount = 0;
 /** Debug: pin the eye level (?eye=1|2|3) regardless of real distractions. */
 let eyeLevelOverride: number | null = null;
+/**
+ * Debug: show the ENDING screen (signal caption, CONTINUE / DIVE AGAIN) over
+ * a real IDLE state. View only: its buttons just end the preview, they never
+ * call the controller, so real depth and codex are untouched.
+ */
+let endingPreview = false;
 
 /**
  * 更新按鈕顯示/隱藏狀態
@@ -150,6 +156,19 @@ export function updateButtonVisibility(currentState: AppState, endingSeen: boole
 }
 
 const OXYGEN_DRAIN = 0.65; // oxygen never drops below 35% during a round
+
+/**
+ * The round number shown to the player (1-based). Before and during a dive it
+ * is the round being dived (completed + 1), so the first dive reads ROUND 1,
+ * not ROUND 0. During a break or the ending it is the round just finished.
+ */
+export function roundNumberFor(currentState: AppState, completedRounds: number): number {
+  const justFinished =
+    currentState === AppState.SHORT_BREAK ||
+    currentState === AppState.LONG_BREAK ||
+    currentState === AppState.ENDING;
+  return justFinished ? Math.max(1, completedRounds) : completedRounds + 1;
+}
 let lastOxygen = 1;
 // Render caches. Start (and reset) at a value no real list produces: '' is
 // the key of an empty list, so starting there skipped the first render and
@@ -217,7 +236,10 @@ export function showcaseCodex(mode: 'all' | 'mixed', open: (v: boolean) => void)
  */
 function updateUI(): void {
   const state = appController.getState();
-  const currentState = state.stateMachine.getState();
+  const realState = state.stateMachine.getState();
+  // The debug ending preview only dresses up IDLE (see endingPreview).
+  if (endingPreview && realState !== AppState.IDLE) endingPreview = false;
+  const currentState = endingPreview ? AppState.ENDING : realState;
   const timerState = state.timerState;
   const depthState = state.depthState;
   
@@ -308,7 +330,7 @@ function updateUI(): void {
     !(currentState === AppState.FOCUSING || currentState === AppState.DISTRACTED),
   );
   setText('zone-display', depthCalculator.getZone(currentDepth));
-  setText('rounds-display', state.completedRounds.toString());
+  setText('rounds-display', roundNumberFor(currentState, state.completedRounds).toString());
   const pct = Math.min(100, (currentDepth / Config.targetDepth) * 100);
   scene?.style.setProperty('--depth-pct', pct.toFixed(3));
 
@@ -508,6 +530,52 @@ function playCover(): void {
     window.setTimeout(finish, COVER_TIMELINE.doneAt),
   ];
   try { sessionStorage.setItem(COVER_SESSION_KEY, '1'); } catch { /* private mode */ }
+}
+
+let backCoverTimers: number[] = [];
+let backCoverPlaying = false;
+
+/**
+ * The ending's closing beat: show the last page, swing the board shut onto
+ * the back cover, wait for a key or click ("surface"), fade, then onDone.
+ * A key or click before the board has closed just finishes the close.
+ */
+function playBackCover(onDone: () => void = () => {}): void {
+  const el = document.getElementById('back-cover');
+  if (!el || backCoverPlaying) return;
+  backCoverPlaying = true;
+  backCoverTimers.forEach(clearTimeout);
+  el.classList.remove('closing', 'closed', 'leaving');
+  el.classList.add('active');
+  const startedAt = Date.now();
+  const finish = (): void => {
+    backCoverTimers.forEach(clearTimeout);
+    backCoverTimers = [];
+    el.classList.remove('active', 'closing', 'closed', 'leaving');
+    window.removeEventListener('keydown', onInput, true);
+    el.removeEventListener('click', onInput);
+    backCoverPlaying = false;
+    onDone();
+  };
+  const onInput = (e: Event): void => {
+    e.stopPropagation(); // keys here belong to the book (not Esc / Shift+D)
+    if (Date.now() - startedAt < BACK_COVER_TIMELINE.inputAfter) return;
+    if (el.classList.contains('leaving')) return;
+    if (!el.classList.contains('closed')) {
+      backCoverTimers.forEach(clearTimeout);
+      backCoverTimers = [];
+      el.classList.add('closing', 'closed');
+      return;
+    }
+    el.classList.add('leaving');
+    backCoverTimers = [window.setTimeout(finish, BACK_COVER_TIMELINE.leaveMs)];
+  };
+  window.addEventListener('keydown', onInput, true);
+  el.addEventListener('click', onInput);
+  backCoverTimers = [
+    window.setTimeout(() => el.classList.add('closing'), BACK_COVER_TIMELINE.closeAt),
+    window.setTimeout(() => el.classList.add('closed'), BACK_COVER_TIMELINE.closedAt),
+  ];
 }
 
 // ---- Return reaction -------------------------------------------------------
@@ -837,6 +905,35 @@ function initApp(): void {
     showCardReveal(card.id, false);
   };
   document.getElementById('play-unlock')?.addEventListener('click', () => playUnlock());
+  // Debug "Ending": preview.ts moves the scene to 10,900 m; here we also play
+  // the ending card (amphipods + the final signal line), and after CONTINUE
+  // the ending screen, like the real ending. From IDLE only for the screen
+  // (mid-dive it would hide a running timer); game state is untouched.
+  let endingPreviewPending = false;
+  document.getElementById('jump-ending')?.addEventListener('click', () => {
+    const endingCard = CREATURE_CARDS.find(c => c.isEndingCard);
+    endingPreview = false;
+    endingPreviewPending =
+      appController.getState().stateMachine.getState() === AppState.IDLE;
+    if (endingCard) window.setTimeout(() => playUnlock(endingCard.id), 1200);
+  });
+  document.getElementById('card-close-button')?.addEventListener('click', () => {
+    if (endingPreviewPending) {
+      // Debug preview: close the book, then dress IDLE up as the ending screen.
+      endingPreviewPending = false;
+      playBackCover(() => {
+        endingPreview = true;
+        updateUI();
+      });
+      return;
+    }
+    // Real ending (first time at 10,900 m): the book closes over the
+    // ENDING screen, which is already waiting underneath.
+    const realState = appController.getState().stateMachine.getState();
+    if (realState === AppState.ENDING && !document.getElementById('card-signal')?.classList.contains('hidden')) {
+      playBackCover();
+    }
+  });
   const revealParam = urlParams.get('reveal');
   if (debugOn && revealParam) {
     window.setTimeout(() => playUnlock(revealParam === '1' ? CREATURE_CARDS[0]?.id : revealParam), 400);
@@ -871,6 +968,8 @@ function initApp(): void {
     setEyeOverride(null);
   }
   function resetDebugView(): void {
+    endingPreview = false;
+    endingPreviewPending = false;
     clearSceneDemos();
     setDepthOverride(null);
     releaseAndClose();
@@ -984,12 +1083,10 @@ function initApp(): void {
       durationSelection?.classList.add('hint');
       return;
     }
-    const success = appController.handleStartFocus(selectedDuration);
-    if (success) {
-      // 清除選擇
-      selectedDuration = null;
-      durationButtons.forEach(btn => btn?.classList.remove('selected'));
-    }
+    // Keep the choice selected: after the round and break the player lands
+    // back in IDLE with the same duration ready, instead of "--:--" and a
+    // START button that only wiggles.
+    appController.handleStartFocus(selectedDuration);
   });
   
   // 4. 綁定 ABANDON 按鈕
@@ -1005,8 +1102,18 @@ function initApp(): void {
   });
   
   // 6. 綁定 CONFIRM (ENDING) 按鈕
+  // During the debug ending preview these buttons only end the preview: the
+  // real handlers would leave ENDING or reset depth, which must not happen.
+  const endEndingPreview = (): boolean => {
+    if (!endingPreview) return false;
+    endingPreview = false;
+    setDepthOverride(null);
+    updateUI();
+    return true;
+  };
   const endingConfirmButton = document.getElementById('ending-confirm-button');
   endingConfirmButton?.addEventListener('click', () => {
+    if (endEndingPreview()) return;
     appController.handleEndingConfirmed();
   });
   
@@ -1015,6 +1122,7 @@ function initApp(): void {
   const diveAgainSubtleButton = document.getElementById('dive-again-subtle-button');
   
   diveAgainButton?.addEventListener('click', () => {
+    if (endEndingPreview()) return;
     appController.handleDiveAgain();
   });
   

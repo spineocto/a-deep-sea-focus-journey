@@ -281,6 +281,58 @@
         </div>
       </div>
 
+      <!-- Back cover: after the ending card, the book closes again. The last
+           page (Chapter V) shows first, then the board swings shut onto the
+           back cover. Any key or a click "surfaces" and fades it out. -->
+      <div id="back-cover" class="cover back-cover" role="dialog" aria-modal="true" aria-label="The book closes">
+        <div class="cover-book">
+          <div class="cover-inside" aria-hidden="true">
+            <span class="cover-inside-chapter">Chapter V</span>
+            <span class="cover-inside-name">Hadal</span>
+            <span class="cover-inside-epigraph">10,900 m</span>
+          </div>
+          <div class="cover-front">
+            <div class="cover-frame">
+              <svg class="cover-art" viewBox="0 0 300 330" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" filter="url(#wobble-fine)">
+                  <!-- trench walls closing in -->
+                  <path d="M0 30 L34 64 L26 128 L58 196 L46 262 L70 330" stroke-width="1.5" opacity="0.7" />
+                  <path d="M300 30 L264 72 L276 140 L244 206 L258 268 L232 330" stroke-width="1.5" opacity="0.7" />
+                  <path d="M14 96 l14 -10 M20 120 l12 -9 M40 176 l12 -10 M44 236 l10 -8" stroke-width="0.9" opacity="0.45" />
+                  <path d="M282 110 l-12 -9 M268 178 l-12 -10 M254 240 l-10 -8" stroke-width="0.9" opacity="0.45" />
+                  <!-- the cable, paid out all the way -->
+                  <path d="M150 0 V158" stroke-width="1.4" />
+                  <circle cx="150" cy="165" r="6" stroke-width="1.4" />
+                  <!-- the bell, resting on the bottom -->
+                  <circle cx="150" cy="200" r="30" stroke-width="2" />
+                  <circle cx="150" cy="200" r="18" stroke-width="1.5" />
+                  <path d="M133 190 q5 -10 15 -13" stroke-width="1.3" opacity="0.7" />
+                  <path d="M166 222 l7 -7 M170 228 l9 -9" stroke-width="0.9" opacity="0.6" />
+                  <!-- the searchlight, still on -->
+                  <path d="M176 214 l44 30 M178 208 l52 16" stroke-width="0.9" opacity="0.4" />
+                  <!-- the floor of the trench -->
+                  <path d="M58 246 q24 -8 44 -2 t48 0 t48 2 t44 -4" stroke-width="1.1" opacity="0.7" />
+                  <!-- amphipods drawn to the lamp: small segmented crescents -->
+                  <g stroke-width="3.2" stroke-dasharray="3 1.6" opacity="0.75">
+                    <path d="M206 236 q8 -9 16 -1" />
+                    <path d="M98 230 q-7 -9 -15 -2" />
+                    <path d="M222 214 q6 -8 13 -2" />
+                    <path d="M112 252 q7 -6 13 0" />
+                  </g>
+                  <!-- and far below the known depth: something watching -->
+                  <path d="M60 296 Q150 258 240 296 Q150 334 60 296 Z" stroke-width="1.1" opacity="0.4" />
+                  <ellipse cx="150" cy="296" rx="22" ry="19" stroke-width="1" opacity="0.4" />
+                  <path d="M150 279 Q155 296 150 313 Q145 296 150 279 Z" stroke-width="1" fill="currentColor" opacity="0.4" />
+                </g>
+              </svg>
+              <p class="back-cover-signal">SIGNAL DETECTED BELOW THE KNOWN DEPTH.</p>
+              <span class="cover-rule" aria-hidden="true"></span>
+              <span class="cover-hint back-cover-hint">press any key to surface</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Dive log: a handwritten logbook page after each completed round -->
       <div id="dive-log" class="dive-log-overlay" role="dialog" aria-modal="true" aria-label="Dive log page">
         <div class="dive-log-stage">
