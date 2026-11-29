@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#02050a" />
+    <link rel="icon" href="data:," />
+    <title>Deep Sea Focus Journey</title>
+    <script type="module" crossorigin src="/a-deep-sea-focus-journey/assets/index-CxvyOMzP.js"></script>
+    <link rel="stylesheet" crossorigin href="/a-deep-sea-focus-journey/assets/index-DU_OEO_Z.css">
+  </head>
+  <body>
+    <main id="app" class="scene" data-mood="normal" data-state="IDLE" data-zone="0">
+      <!-- Hand-drawn wobble for small static line work (rings, rails, chapter titles). -->
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" />
+        </filter>
+        <filter id="wobble-fine" x="-5%" y="-10%" width="110%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="9" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" />
+        </filter>
+      </svg>
+      <div class="paper-wash" aria-hidden="true"></div>
+      <div class="ink-bleed" aria-hidden="true"></div>
+
+      <!-- Depth tick marks scroll upward behind the scene as the bell sinks. -->
+      <div class="depth-ticks" id="depth-ticks" aria-hidden="true"></div>
+
+      <!-- A resident eye, far away and faint. It only opens wide when you look away. -->
+      <img class="eye eye-far" id="eye-far" alt="" aria-hidden="true" />
+      <img class="eye eye-giant" id="eye-giant" alt="" aria-hidden="true" />
+      <div class="dread" aria-hidden="true"></div>
+
+      <!-- The bell hangs on its cable; the Dumbo octopus rides inside. -->
+      <div class="bell-anchor">
+        <div class="bell-bob">
+          <div class="bell-wrap" id="bell">
+            <span class="cable" aria-hidden="true"></span>
+            <span class="bell-glow" aria-hidden="true"></span>
+            <img class="bell-img bell-normal" id="bell-normal" alt="" />
+            <img class="bell-img bell-alert" id="bell-alert" alt="" />
+            <img class="bell-img bell-sleeping" id="bell-sleeping" alt="" />
+            <!-- Live companion: redrawn over the baked porthole so it can breathe, flap, lean and doze. -->
+            <svg class="companion" id="companion" viewBox="0 0 900 880" aria-hidden="true">
+              <defs>
+                <clipPath id="co-port"><circle cx="450" cy="520" r="176" /></clipPath>
+                <radialGradient id="co-bg" cx="50%" cy="58%" r="60%">
+                  <stop offset="0" stop-color="#8f6a56" />
+                  <stop offset="0.7" stop-color="#5f4538" />
+                  <stop offset="1" stop-color="#3f2e28" />
+                </radialGradient>
+                <radialGradient id="co-head" cx="42%" cy="34%" r="68%">
+                  <stop offset="0" stop-color="#e2b7a1" />
+                  <stop offset="1" stop-color="#c58a78" />
+                </radialGradient>
+                <!-- engraving hatch + a shade mask that is strongest on the lower right -->
+                <pattern id="co-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+                  <line x1="0" y1="0" x2="0" y2="9" stroke="#3a2420" stroke-width="1.5" />
+                </pattern>
+                <radialGradient id="co-shade-g" cx="34%" cy="28%" r="78%">
+                  <stop offset="0.35" stop-color="#000" />
+                  <stop offset="1" stop-color="#fff" />
+                </radialGradient>
+                <mask id="co-shade" maskUnits="userSpaceOnUse" x="250" y="330" width="400" height="400">
+                  <rect x="250" y="330" width="400" height="400" fill="url(#co-shade-g)" />
+                </mask>
+              </defs>
+              <g clip-path="url(#co-port)">
+                <rect x="260" y="330" width="380" height="380" fill="url(#co-bg)" />
+                <g class="co-lean">
+                  <g class="co-body">
+                    <path class="co-skirt" data-ink="poly:330,575 378,540 450,534 522,540 562,574 520,602 450,614 380,602" fill="#b07666" />
+                    <polygon points="330,575 378,540 450,534 522,540 562,574 520,602 450,614 380,602" fill="url(#co-hatch)" opacity="0.4" />
+                    <g class="co-ear co-ear-l"><path data-ink="poly:374,478 352,458 332,450 314,462 318,486 336,500 374,508" fill="#b97b6c" /><polygon points="374,478 352,458 332,450 314,462 318,486 336,500 374,508" fill="url(#co-hatch)" opacity="0.4" /></g>
+                    <g class="co-ear co-ear-r"><path data-ink="poly:526,478 548,458 568,450 586,462 582,486 564,500 526,508" fill="#b97b6c" /><polygon points="526,478 548,458 568,450 586,462 582,486 564,500 526,508" fill="url(#co-hatch)" opacity="0.4" /></g>
+                    <path class="co-head" data-ink="circle:450,490,96" fill="url(#co-head)" />
+                    <circle cx="450" cy="490" r="96" fill="url(#co-hatch)" mask="url(#co-shade)" opacity="0.55" />
+                    <ellipse cx="432" cy="440" rx="34" ry="18" fill="#ecd0c0" opacity="0.28" />
+                    <g class="co-face">
+                      <g class="co-eyes">
+                        <g class="co-eye"><ellipse cx="416" cy="508" rx="15" ry="17" fill="#2a1218" /><circle cx="411" cy="502" r="4.5" fill="#fff" /></g>
+                        <g class="co-eye"><ellipse cx="484" cy="508" rx="15" ry="17" fill="#2a1218" /><circle cx="479" cy="502" r="4.5" fill="#fff" /></g>
+                      </g>
+                      <g class="co-lids" fill="none" stroke="#2a1218" stroke-width="3.5" stroke-linecap="round">
+                        <path d="M400 516 Q416 528 432 516" /><path d="M468 516 Q484 528 500 516" />
+                      </g>
+                      <ellipse cx="392" cy="530" rx="14" ry="7" fill="#b8706a" opacity="0.3" />
+                      <ellipse cx="508" cy="530" rx="14" ry="7" fill="#b8706a" opacity="0.3" />
+                    </g>
+                  </g>
+                </g>
+                <circle class="co-lamp-wash" cx="450" cy="520" r="176" />
+              </g>
+              <path d="M318 440 Q340 380 400 366" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="5" stroke-linecap="round" />
+            </svg>
+            <span class="lamp-glow" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+
+      <header class="wordmark" aria-label="Deep Sea Focus Journey">
+        <span class="wordmark-name">Deep Sea Focus Journey</span>
+        <span id="demo-indicator" class="demo-indicator">DEMO x60</span>
+      </header>
+
+      <!-- Depth: one hairline on the left edge with a marker that sinks. -->
+      <div class="depth-rail" aria-hidden="true">
+        <span class="depth-rail-line"></span>
+        <span class="depth-rail-marker" id="depth-marker"></span>
+      </div>
+      <div class="depth-readout" aria-live="off">
+        <span class="mono" id="total-depth-display">0 m</span>
+        <span class="depth-readout-zone" id="zone-display">Sunlit</span>
+        <span class="depth-readout-round">Round <span class="mono" id="rounds-display">0</span></span>
+        <span class="depth-readout-round hidden" id="descent-wrap">This dive <span class="mono" id="descent-depth-display">0 m</span></span>
+      </div>
+
+      <section class="hud">
+        <div class="timer-ring">
+          <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="ring-track" cx="100" cy="100" r="96" />
+            <circle class="ring-oxygen" id="oxygen-ring" cx="100" cy="100" r="96" pathLength="100" />
+          </svg>
+          <span class="ring-label">O<sub>2</sub></span>
+          <div id="time-display" class="timer" role="timer">--:--</div>
+          <div id="state-display" class="caption" aria-live="polite">READY</div>
+        </div>
+
+        <div class="controls">
+          <!-- Optional focus goal on a small paper slip, before START DESCENT. -->
+          <label id="goal-slip" class="goal-slip hidden">
+            <span class="goal-slip-label">What will you focus on?</span>
+            <textarea id="goal-input" class="goal-input" rows="2" maxlength="60"
+                      autocomplete="off" spellcheck="false" aria-label="Focus goal (optional)"></textarea>
+          </label>
+          <div id="duration-selection" class="durations hidden">
+            <button id="duration-15" class="quiet" data-duration="15"><span class="num">15</span> min</button>
+            <button id="duration-25" class="quiet" data-duration="25"><span class="num">25</span> min</button>
+            <button id="duration-45" class="quiet" data-duration="45"><span class="num">45</span> min</button>
+          </div>
+          <div class="actions">
+            <button id="start-button" class="primary hidden">START DESCENT</button>
+            <button id="abandon-button" class="quiet hidden">ABANDON</button>
+            <button id="skip-break-button" class="quiet hidden">SKIP BREAK</button>
+            <button id="ending-confirm-button" class="primary hidden">CONTINUE</button>
+            <button id="dive-again-button" class="primary hidden">DIVE AGAIN</button>
+            <button id="dive-again-subtle-button" class="quiet faint hidden">dive again</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Shown briefly when you return after looking away. Never blocks the timer. -->
+      <div id="return-line" class="return-line" aria-hidden="true">you came back</div>
+
+      <!-- The slip, pinned faintly in a corner while diving. -->
+      <div id="goal-pin" class="goal-pin" aria-hidden="true"><span id="goal-pin-text"></span></div>
+
+      <div class="corner corner-right corner-group">
+        <button id="sound-toggle" class="quiet faint" aria-pressed="false">SOUND OFF</button>
+        <button id="codex-toggle" class="quiet faint" aria-expanded="false">
+          CODEX <span class="num" id="codex-count">0/6</span>
+        </button>
+      </div>
+
+      <!-- Codex drawer -->
+      <aside id="codex-panel" class="codex-panel" aria-label="Creature codex" hidden>
+        <div class="codex-head">
+          <span>CODEX</span>
+          <button id="codex-close" class="quiet faint" aria-label="Close codex">CLOSE</button>
+        </div>
+        <div class="codex-tabs" role="tablist">
+          <button id="tab-creatures" class="quiet" role="tab" aria-selected="true">CREATURES</button>
+          <button id="tab-log" class="quiet faint" role="tab" aria-selected="false">LOG</button>
+        </div>
+        <div id="codex-display" class="codex-list"></div>
+        <div id="log-display" class="log-list" hidden></div>
+      </aside>
+
+      <!-- Debug tools: hidden unless ?debug=1 or Shift+D -->
+      <div id="debug-panel" class="debug-panel hidden" aria-label="Debug controls">
+        <div class="debug-row">
+          <span class="debug-title">DEBUG</span>
+          <button id="debug-reset" class="quiet">Reset view</button>
+          <button id="test-distraction-button" class="quiet">Test distraction</button>
+          <button id="demo-mode-toggle" class="quiet">Toggle demo mode</button>
+          <button id="motion-toggle" class="quiet">Motion: On</button>
+          <button id="clear-data-button" class="quiet">Clear all data</button>
+        </div>
+        <div class="debug-row">
+          <span class="debug-title">DEPTH</span>
+          <input id="depth-scrubber" class="debug-scrubber" type="range"
+                 min="0" max="10900" step="10" value="0"
+                 aria-label="Preview depth in metres" />
+          <span class="debug-depth mono" id="debug-depth-value">0 m</span>
+          <button id="depth-release" class="quiet">Live</button>
+        </div>
+        <div class="debug-row">
+          <span class="debug-title">JUMP</span>
+          <button class="quiet" data-zone-jump="1">Sunlit</button>
+          <button class="quiet" data-zone-jump="2">Twilight</button>
+          <button class="quiet" data-zone-jump="3">Bathypelagic</button>
+          <button class="quiet" data-zone-jump="4">Abyssopelagic</button>
+          <button class="quiet" data-zone-jump="5">Hadal</button>
+          <button id="jump-ending" class="quiet">Ending</button>
+          <button id="preview-run" class="quiet">Preview 60s</button>
+        </div>
+        <div class="debug-row">
+          <span class="debug-title">CODEX</span>
+          <button id="codex-show-all" class="quiet">All unlocked</button>
+          <button id="codex-show-mixed" class="quiet">Mixed</button>
+          <button id="play-unlock" class="quiet">Play unlock</button>
+        </div>
+        <div class="debug-row">
+          <span class="debug-title">ROUND 5</span>
+          <button id="debug-eye-1" class="quiet">Eye 1</button>
+          <button id="debug-eye-2" class="quiet">Eye 2</button>
+          <button id="debug-eye-3" class="quiet">Eye 3</button>
+          <button id="debug-return" class="quiet">Return</button>
+          <button id="debug-cover" class="quiet">Cover</button>
+          <button id="debug-log" class="quiet">Sample log</button>
+        </div>
+      </div>
+
+      <!-- Zone-entry light/colour shift (animated by CSS, zone set from preview.ts) -->
+      <div id="zone-shift" class="zone-shift" aria-hidden="true"></div>
+
+      <!-- Hadal only: a near-hidden eye low in the trench. Only a glint of iris
+           reads at first; it opens a sliver and shifts its gaze very slowly. -->
+      <div class="hadal-eye" aria-hidden="true">
+        <span class="hadal-eye-glint"></span>
+      </div>
+
+      <!-- Zone title: fades in briefly when a new zone is entered. -->
+      <div id="zone-title" class="zone-title" aria-hidden="true">
+        <span class="zone-title-chapter" id="zone-title-chapter"></span>
+        <span class="zone-title-name" id="zone-title-name"></span>
+        <span class="zone-title-epigraph" id="zone-title-epigraph"></span>
+        <span class="zone-title-rule" aria-hidden="true"></span>
+        <span class="zone-title-depth" id="zone-title-depth"></span>
+      </div>
+
+      <!-- Storybook cover: closed on first load, opens slowly onto Chapter I. -->
+      <div id="cover" class="cover" role="dialog" aria-modal="true" aria-label="A Deep Sea Focus Journey">
+        <div class="cover-book">
+          <div class="cover-inside" aria-hidden="true">
+            <span class="cover-inside-chapter">Chapter I</span>
+            <span class="cover-inside-name">Epipelagic</span>
+            <span class="cover-inside-epigraph">the sunlit shallows</span>
+          </div>
+          <div class="cover-front">
+            <div class="cover-frame">
+              <svg class="cover-art" viewBox="0 0 300 330" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" filter="url(#wobble-fine)">
+                  <!-- the surface, a few lines of swell -->
+                  <path d="M20 34 q20 -10 40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke-width="1.6" />
+                  <path d="M40 48 q18 -8 36 0 t36 0 t36 0 t36 0 t36 0" stroke-width="1.1" opacity="0.6" />
+                  <!-- cable and bell -->
+                  <path d="M150 0 V112" stroke-width="1.6" />
+                  <circle cx="150" cy="120" r="7" stroke-width="1.6" />
+                  <circle cx="150" cy="160" r="38" stroke-width="2" />
+                  <circle cx="150" cy="160" r="23" stroke-width="1.6" />
+                  <path d="M128 148 q6 -12 18 -16" stroke-width="1.4" opacity="0.7" />
+                  <path d="M172 196 q18 6 30 -6" stroke-width="1.2" opacity="0.55" />
+                  <!-- hatching on the bell's shadow side -->
+                  <path d="M170 180 l8 -8 M174 188 l10 -10 M166 192 l16 -16" stroke-width="0.9" opacity="0.6" />
+                  <!-- pressure rings -->
+                  <ellipse cx="150" cy="160" rx="62" ry="62" stroke-width="0.8" opacity="0.35" />
+                  <ellipse cx="150" cy="160" rx="92" ry="92" stroke-width="0.8" opacity="0.2" />
+                  <!-- far below: something watching -->
+                  <path d="M60 296 Q150 258 240 296 Q150 334 60 296 Z" stroke-width="1.1" opacity="0.4" />
+                  <ellipse cx="150" cy="296" rx="22" ry="19" stroke-width="1" opacity="0.4" />
+                  <path d="M150 279 Q155 296 150 313 Q145 296 150 279 Z" stroke-width="1" fill="currentColor" opacity="0.4" />
+                </g>
+              </svg>
+              <h1 class="cover-title">A Deep Sea Focus Journey</h1>
+              <span class="cover-rule" aria-hidden="true"></span>
+              <span class="cover-hint">press any key to open</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Back cover: after the ending card, the book closes again. The last
+           page (Chapter V) shows first, then the board swings shut onto the
+           back cover. Any key or a click "surfaces" and fades it out. -->
+      <div id="back-cover" class="cover back-cover" role="dialog" aria-modal="true" aria-label="The book closes">
+        <div class="cover-book">
+          <div class="cover-inside" aria-hidden="true">
+            <span class="cover-inside-chapter">Chapter V</span>
+            <span class="cover-inside-name">Hadal</span>
+            <span class="cover-inside-epigraph">10,900 m</span>
+          </div>
+          <div class="cover-front">
+            <div class="cover-frame">
+              <svg class="cover-art" viewBox="0 0 300 330" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" filter="url(#wobble-fine)">
+                  <!-- trench walls closing in -->
+                  <path d="M0 30 L34 64 L26 128 L58 196 L46 262 L70 330" stroke-width="1.5" opacity="0.7" />
+                  <path d="M300 30 L264 72 L276 140 L244 206 L258 268 L232 330" stroke-width="1.5" opacity="0.7" />
+                  <path d="M14 96 l14 -10 M20 120 l12 -9 M40 176 l12 -10 M44 236 l10 -8" stroke-width="0.9" opacity="0.45" />
+                  <path d="M282 110 l-12 -9 M268 178 l-12 -10 M254 240 l-10 -8" stroke-width="0.9" opacity="0.45" />
+                  <!-- the cable, paid out all the way -->
+                  <path d="M150 0 V158" stroke-width="1.4" />
+                  <circle cx="150" cy="165" r="6" stroke-width="1.4" />
+                  <!-- the bell, resting on the bottom -->
+                  <circle cx="150" cy="200" r="30" stroke-width="2" />
+                  <circle cx="150" cy="200" r="18" stroke-width="1.5" />
+                  <path d="M133 190 q5 -10 15 -13" stroke-width="1.3" opacity="0.7" />
+                  <path d="M166 222 l7 -7 M170 228 l9 -9" stroke-width="0.9" opacity="0.6" />
+                  <!-- the searchlight, still on -->
+                  <path d="M176 214 l44 30 M178 208 l52 16" stroke-width="0.9" opacity="0.4" />
+                  <!-- the floor of the trench -->
+                  <path d="M58 246 q24 -8 44 -2 t48 0 t48 2 t44 -4" stroke-width="1.1" opacity="0.7" />
+                  <!-- amphipods drawn to the lamp: small segmented crescents -->
+                  <g stroke-width="3.2" stroke-dasharray="3 1.6" opacity="0.75">
+                    <path d="M206 236 q8 -9 16 -1" />
+                    <path d="M98 230 q-7 -9 -15 -2" />
+                    <path d="M222 214 q6 -8 13 -2" />
+                    <path d="M112 252 q7 -6 13 0" />
+                  </g>
+                  <!-- and far below the known depth: something watching -->
+                  <path d="M60 296 Q150 258 240 296 Q150 334 60 296 Z" stroke-width="1.1" opacity="0.4" />
+                  <ellipse cx="150" cy="296" rx="22" ry="19" stroke-width="1" opacity="0.4" />
+                  <path d="M150 279 Q155 296 150 313 Q145 296 150 279 Z" stroke-width="1" fill="currentColor" opacity="0.4" />
+                </g>
+              </svg>
+              <p class="back-cover-signal">SIGNAL DETECTED BELOW THE KNOWN DEPTH.</p>
+              <span class="cover-rule" aria-hidden="true"></span>
+              <span class="cover-hint back-cover-hint">press any key to surface</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dive log: a handwritten logbook page after each completed round -->
+      <div id="dive-log" class="dive-log-overlay" role="dialog" aria-modal="true" aria-label="Dive log page">
+        <div class="dive-log-stage">
+          <div id="dive-log-page"></div>
+          <div class="dive-log-actions">
+            <button id="dive-log-save" class="quiet">SAVE PAGE</button>
+            <button id="dive-log-close" class="quiet">CLOSE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Research-file card -->
+      <div id="card-reveal" class="card-reveal" role="dialog" aria-modal="true" aria-labelledby="card-name">
+        <article class="card-content">
+          <div class="card-kicker" id="card-kicker">FIELD LOG</div>
+          <div class="reveal-stage" id="card-art" aria-hidden="true">
+            <img class="reveal-sil" id="card-art-sil" alt="" />
+            <img class="reveal-ink" id="card-art-ink" alt="" />
+            <img class="reveal-lit" id="card-art-lit" alt="" />
+          </div>
+          <h2 class="card-title" id="card-name">Unknown</h2>
+          <div class="card-zh" id="card-zh"></div>
+          <div class="card-subtitle" id="card-scientific-name"></div>
+          <dl class="card-meta">
+            <div><dt>Zone</dt><dd id="card-zone"></dd></div>
+            <div><dt>Depth</dt><dd class="num" id="card-depth-range"></dd></div>
+          </dl>
+          <p class="card-facts" id="card-facts"></p>
+          <p class="card-signal hidden" id="card-signal">SIGNAL DETECTED BELOW THE KNOWN DEPTH.</p>
+          <button id="card-close-button" class="quiet">CONTINUE</button>
+        </article>
+      </div>
+    </main>
+
+  </body>
+</html>
