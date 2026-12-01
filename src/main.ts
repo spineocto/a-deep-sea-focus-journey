@@ -1025,6 +1025,9 @@ function initApp(): void {
     syncMotionToggle();
   });
 
+  // 0. Restore the persisted demo flag BEFORE the controller reads storage.
+  demoMode.restore();
+
   // 1. 初始化 AppController（載入存檔、註冊事件監聽器）
   appController.init();
   

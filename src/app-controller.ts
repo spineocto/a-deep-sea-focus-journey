@@ -414,6 +414,11 @@ export class AppControllerImpl implements AppController {
       // 直接設定狀態為 IDLE（不走 transition）
       this.stateMachine.currentState = AppState.IDLE;
       
+      // 寫回存檔，避免 localStorage 殘留過期的 FOCUSING 快照
+      this.timerState = null;
+      this.save();
+      this.lastSaveTime = Date.now();
+      
     } else if (savedState === AppState.SHORT_BREAK || savedState === AppState.LONG_BREAK) {
       // 視為休息完成
       // 恢復總深度

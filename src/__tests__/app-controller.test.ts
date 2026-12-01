@@ -248,6 +248,29 @@ describe('AppController', () => {
       vi.useRealTimers();
     });
     
+    it('should persist IDLE after restoring an abandoned FOCUSING round', () => {
+      controller.handleStartFocus(25);
+      controller.save();
+      expect(storage.load(false)?.currentState.state).toBe(AppState.FOCUSING);
+      
+      vi.useFakeTimers();
+      vi.setSystemTime(Date.now() + 10 * 60 * 1000);
+      const state = controller.getState();
+      (controller as any).timerState = { ...state.timerState!, lastSeenAt: Date.now() };
+      controller.save();
+      
+      const newController = createAppController();
+      newController.restoreFromStorage();
+      
+      const saved = storage.load(false);
+      expect(saved?.currentState.state).toBe(AppState.IDLE);
+      expect(saved?.currentState.roundStartAt).toBeNull();
+      expect(saved?.totalDepth).toBeCloseTo(120, 0);
+      expect(newController.getState().depthState.totalDepth).toBeCloseTo(120, 0);
+      
+      vi.useRealTimers();
+    });
+    
     it('should cap preserved depth to selectedDuration', () => {
       controller.handleStartFocus(25);
       
@@ -663,4 +686,21 @@ describe('AppController', () => {
       
       demoMode.toggle(); // Reset
     });
+  
+  describe('demoMode restore()', () => {
+    it('should round-trip the demo flag through its own storage key', () => {
+      expect(demoMode.toggle()).toBe(true);
+      expect(localStorage.getItem('deep-sea-focus-demo-flag')).toBe('1');
+      
+      // Simulate reload: in-memory flag lost
+      demoMode.toggle();
+      localStorage.setItem('deep-sea-focus-demo-flag', '1');
+      expect(demoMode.restore()).toBe(true);
+      expect(demoMode.isEnabled).toBe(true);
+      
+      demoMode.toggle();
+      expect(localStorage.getItem('deep-sea-focus-demo-flag')).toBeNull();
+      expect(demoMode.restore()).toBe(false);
+    });
   });
+});

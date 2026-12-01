@@ -136,7 +136,7 @@
   bottom: 0;
   /* Opens on the left, away from the timer ring on the right. */
   width: min(420px, 92vw);
-  padding: 32px 28px;
+  padding: 20px 24px;
   background: linear-gradient(270deg, rgba(2, 5, 10, 0), rgba(2, 5, 10, 0.97) 28px);
   overflow-y: auto;
   z-index: 20;
@@ -153,13 +153,17 @@
   letter-spacing: 0.14em;
   text-transform: lowercase;
   color: var(--light-dim);
-  margin-bottom: 28px;
+  margin-bottom: 14px;
 }
 
 .codex-list {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 26px 18px;
+  gap: 14px 16px;
+  /* Scrolls inside the drawer if the viewport is short. */
+  max-height: calc(100vh - 88px);
+  overflow-y: auto;
+  padding: 4px 4px 8px;
 }
 
 .codex-item {
@@ -171,7 +175,7 @@
 
 .codex-art {
   position: relative;
-  aspect-ratio: 1;
+  aspect-ratio: 4 / 3;
   background: #e3d9ba url('../../art/out/paper.webp');
   background-blend-mode: soft-light;
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55), inset 0 0 24px rgba(90, 70, 40, 0.3);
