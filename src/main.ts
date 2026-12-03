@@ -31,8 +31,6 @@ import eyeUrl from '../art/out/eye.webp';
 import bellNormalUrl from '../art/out/bell-normal.webp';
 import bellAlertUrl from '../art/out/bell-alert.webp';
 import bellSleepingUrl from '../art/out/bell-sleeping.webp';
-import wreckUrl from '../art/out/wreck.webp';
-import { showsWreck, longBreakPreviewState, ensureWreckLoaded } from './wreck.js';
 
 // 應用程式控制器實例
 const appController = createAppController();
@@ -57,12 +55,6 @@ let eyeLevelOverride: number | null = null;
  * call the controller, so real depth and codex are untouched.
  */
 let endingPreview = false;
-/**
- * Debug: show the LONG_BREAK scene (docked beside the wreck) over a real
- * IDLE state, for screenshots. View only, like endingPreview: SKIP BREAK
- * just ends the preview and game state is never touched.
- */
-let longBreakPreview = false;
 
 /**
  * 更新按鈕顯示/隱藏狀態
@@ -248,10 +240,7 @@ function updateUI(): void {
   const realState = state.stateMachine.getState();
   // The debug ending preview only dresses up IDLE (see endingPreview).
   if (endingPreview && realState !== AppState.IDLE) endingPreview = false;
-  if (longBreakPreview && realState !== AppState.IDLE) longBreakPreview = false;
-  const currentState = endingPreview
-    ? AppState.ENDING
-    : longBreakPreviewState(realState, longBreakPreview);
+  const currentState = endingPreview ? AppState.ENDING : realState;
   const timerState = state.timerState;
   const depthState = state.depthState;
   
@@ -304,8 +293,6 @@ function updateUI(): void {
     remainingMs = timer.getRemainingTime(timerState, now);
   } else if (breakInfo) {
     remainingMs = breakInfo.remainingMs;
-  } else if (longBreakPreview && currentState === AppState.LONG_BREAK) {
-    remainingMs = Config.longBreakDuration * 60 * 1000;
   } else if (currentState === AppState.IDLE && selectedDuration !== null) {
     remainingMs = selectedDuration * 60 * 1000;
   }
@@ -356,10 +343,6 @@ function updateUI(): void {
   if (scene) {
     scene.setAttribute('data-state', currentState);
     scene.setAttribute('data-zone', String(zoneIdx));
-    // The wreck art is fetched the first time a long break needs it.
-    if (showsWreck(currentState)) {
-      ensureWreckLoaded(document.getElementById('wreck') as HTMLImageElement | null, wreckUrl);
-    }
     const mood =
       currentState === AppState.DISTRACTED
         ? 'alert'
@@ -995,8 +978,6 @@ function initApp(): void {
   }
   function resetDebugView(): void {
     endingPreview = false;
-    longBreakPreview = false;
-    document.getElementById('debug-wreck')?.classList.remove('selected');
     endingPreviewPending = false;
     clearSceneDemos();
     setDepthOverride(null);
@@ -1008,15 +989,6 @@ function initApp(): void {
     }
   }
   document.getElementById('debug-reset')?.addEventListener('click', resetDebugView);
-  // Debug: ?debug=1&wreck=1 (or the "Long break" button) shows the long
-  // break beside the wreck over IDLE. Combine with ?zone=N for each zone.
-  const setLongBreakPreview = (on: boolean): void => {
-    longBreakPreview = on && appController.getState().stateMachine.getState() === AppState.IDLE;
-    document.getElementById('debug-wreck')?.classList.toggle('selected', longBreakPreview);
-    updateUI();
-  };
-  document.getElementById('debug-wreck')?.addEventListener('click', () => setLongBreakPreview(!longBreakPreview));
-  if (debugOn && urlParams.get('wreck') === '1') setLongBreakPreview(true);
   const eyeParam = urlParams.get('eye');
   if (debugOn && eyeParam && ['1', '2', '3'].includes(eyeParam)) {
     setEyeOverride(parseInt(eyeParam, 10));
@@ -1137,11 +1109,6 @@ function initApp(): void {
   // 5. 綁定 SKIP BREAK 按鈕
   const skipBreakButton = document.getElementById('skip-break-button');
   skipBreakButton?.addEventListener('click', () => {
-    if (longBreakPreview) {
-      longBreakPreview = false;
-      updateUI();
-      return;
-    }
     appController.handleSkipBreak();
   });
   
