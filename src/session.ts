@@ -45,7 +45,7 @@ export function decayEyeLevel(level: number): number {
 export interface SessionState {
   /** How close the eye is now, 0..3. */
   eyeLevel: number;
-  /** Highest eye level reached this session (for the dive log). */
+  /** Highest eye level reached in the current round (for the dive log). */
   eyePeak: number;
   /** Distractions counted in the current/just-finished round. */
   roundDistractions: number;
@@ -90,18 +90,21 @@ export interface RoundCompletion {
   distractionsThisRound: number;
   /** Whether the round was clean (no distraction) and so the eye eased back. */
   wasClean: boolean;
+  /** Closest the eye came during the round just completed (0..3). */
+  eyePeakThisRound: number;
 }
 
 /**
  * Commit a completed round: if it was clean, the eye eases back one step;
- * either way the per-round distraction counter resets for the next dive.
+ * either way the per-round distraction counter and eye peak reset for the next dive.
  */
 export function completeRound(s: SessionState): RoundCompletion {
   const wasClean = s.roundDistractions === 0;
   const eyeLevel = wasClean ? decayEyeLevel(s.eyeLevel) : s.eyeLevel;
   return {
-    session: { ...s, eyeLevel, roundDistractions: 0 },
+    session: { ...s, eyeLevel, eyePeak: 0, roundDistractions: 0 },
     distractionsThisRound: s.roundDistractions,
     wasClean,
+    eyePeakThisRound: s.eyePeak,
   };
 }

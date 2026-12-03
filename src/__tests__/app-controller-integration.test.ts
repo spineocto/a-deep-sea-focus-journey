@@ -46,6 +46,42 @@ describe('AppController Integration', () => {
     controller = createAppController();
   });
   
+  describe('round card and break clock', () => {
+    const finishRound = (): void => {
+      controller.handleStartFocus(25);
+      (controller as any).handleRoundComplete();
+    };
+
+    it('reports the drawn card once, including duplicates', () => {
+      finishRound();
+      expect(controller.consumeLastRoundCard()).toEqual({ cardId: 'moon-jellyfish', isDuplicate: false });
+      expect(controller.consumeLastRoundCard()).toBeNull();
+      controller.handleSkipBreak();
+      finishRound();
+      expect(controller.consumeLastRoundCard()).toEqual({ cardId: 'moon-jellyfish', isDuplicate: true });
+    });
+
+    it('does not count the break down while held, and restarts it on release', () => {
+      vi.useFakeTimers();
+      const t0 = Date.now();
+      finishRound();
+      controller.holdBreakClock();
+      vi.setSystemTime(t0 + 10 * 60 * 1000); // well past the 5 min break
+      controller.update();
+      expect(controller.getState().stateMachine.getState()).toBe(AppState.SHORT_BREAK);
+      expect(controller.getBreakProgress()?.remainingMs).toBe(Config.shortBreakDuration * 60 * 1000);
+
+      controller.restartBreakClock();
+      vi.setSystemTime(t0 + 12 * 60 * 1000); // 2 min into the break
+      controller.update();
+      expect(controller.getState().stateMachine.getState()).toBe(AppState.SHORT_BREAK);
+      vi.setSystemTime(t0 + 16 * 60 * 1000); // 6 min in
+      controller.update();
+      expect(controller.getState().stateMachine.getState()).toBe(AppState.IDLE);
+      vi.useRealTimers();
+    });
+  });
+
   describe('完整一輪流程', () => {
     it('should complete a full focus round', () => {
       // Start focus

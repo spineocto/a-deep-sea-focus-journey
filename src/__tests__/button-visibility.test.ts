@@ -61,6 +61,11 @@ describe('Button Visibility Logic', () => {
       expect(diveAgainSubtleButton?.classList.contains('hidden')).toBe(false);
     });
 
+    it('hides subtle dive again once back at the surface', () => {
+      updateButtonVisibility(AppState.IDLE, true, true);
+      expect(mockElements['dive-again-subtle-button']?.classList.contains('hidden')).toBe(true);
+    });
+
     it('should hide subtle dive again button when endingSeen is false', () => {
       updateButtonVisibility(AppState.IDLE, false);
 

@@ -107,6 +107,15 @@ export interface AppController {
   /** The dive-log page produced by the last completed round, if any. */
   consumeLastDiveLogPage(): DiveLogPage | null;
 
+  /** The card drawn by the last completed round (new or duplicate); returned once. */
+  consumeLastRoundCard(): { cardId: string; isDuplicate: boolean } | null;
+
+  /** Hold the break clock while the round's card and log page are open. */
+  holdBreakClock(): void;
+
+  /** Start the break clock now (after the round's card and log are closed). */
+  restartBreakClock(): void;
+
   /** Register a callback fired once per newly completed dive-log page. */
   onDiveLogPage(cb: (page: DiveLogPage) => void): void;
 
@@ -148,6 +157,11 @@ export class AppControllerImpl implements AppController {
   // BREAK 狀態追蹤
   private breakStartAt = 0;
   private breakDurationMs = 0;
+  // While true the break does not count down (card / log page still open).
+  private breakHeld = false;
+
+  // The card the last completed round drew (new or duplicate), for the reveal.
+  private lastRoundCard: { cardId: string; isDuplicate: boolean } | null = null;
   
   // 自動儲存追蹤
   private lastSaveTime = 0;
@@ -500,6 +514,31 @@ export class AppControllerImpl implements AppController {
     this.diveLogCallbacks.push(cb);
   }
 
+  /** The card drawn by the round that just completed; returned once. */
+  consumeLastRoundCard(): { cardId: string; isDuplicate: boolean } | null {
+    const c = this.lastRoundCard;
+    this.lastRoundCard = null;
+    return c;
+  }
+
+  /**
+   * Start the break clock now. The UI calls this once the card and the
+   * dive-log page from the finished round are closed, so reading them does
+   * not use up the break.
+   */
+  restartBreakClock(): void {
+    const wasHeld = this.breakHeld;
+    this.breakHeld = false;
+    const state = this.stateMachine.getState();
+    if (!wasHeld || (state !== AppState.SHORT_BREAK && state !== AppState.LONG_BREAK)) return;
+    this.breakStartAt = Date.now();
+  }
+
+  holdBreakClock(): void {
+    const state = this.stateMachine.getState();
+    if (state === AppState.SHORT_BREAK || state === AppState.LONG_BREAK) this.breakHeld = true;
+  }
+
   /**
    * 休息進度（只在 SHORT_BREAK / LONG_BREAK 有值）
    */
@@ -508,7 +547,7 @@ export class AppControllerImpl implements AppController {
     if (state !== AppState.SHORT_BREAK && state !== AppState.LONG_BREAK) {
       return null;
     }
-    const elapsed = Date.now() - this.breakStartAt;
+    const elapsed = this.breakHeld ? 0 : Date.now() - this.breakStartAt;
     return {
       remainingMs: Math.max(0, this.breakDurationMs - elapsed),
       durationMs: this.breakDurationMs,
@@ -551,7 +590,7 @@ export class AppControllerImpl implements AppController {
       const breakElapsed = nowMs - this.breakStartAt;
       
       // 檢查休息是否完成
-      if (breakElapsed >= this.breakDurationMs) {
+      if (!this.breakHeld && breakElapsed >= this.breakDurationMs) {
         this.stateMachine.transition({ type: 'BREAK_COMPLETE' });
         this.save();
       }
@@ -593,6 +632,7 @@ export class AppControllerImpl implements AppController {
     if (!unlockResult.isDuplicate) {
       this.roundNewCreatureIds.push(unlockResult.card.id);
     }
+    this.lastRoundCard = { cardId: unlockResult.card.id, isDuplicate: unlockResult.isDuplicate };
     
     // 6. 增加完成輪數
     this.completedRounds += 1;
@@ -612,6 +652,7 @@ export class AppControllerImpl implements AppController {
     // 9. 初始化休息計時器（如果進入 SHORT_BREAK 或 LONG_BREAK）
     if (!shouldShowEnding) {
       this.breakStartAt = Date.now();
+      this.breakHeld = false;
       // Demo 模式下休息時間也要加速
       const breakMultiplier = this.timerState?.isDemoMode 
         ? Config.demoModeMultiplier 
@@ -643,7 +684,7 @@ export class AppControllerImpl implements AppController {
       chapter: this.chapterForDepth(this.depthState.totalDepth),
       creatures: this.roundNewCreatureIds.map(id => this.creatureName(id)),
       distractions: completion.distractionsThisRound,
-      eyePeak: this.session.eyePeak,
+      eyePeak: completion.eyePeakThisRound,
       sketchCardId: this.roundNewCreatureIds[this.roundNewCreatureIds.length - 1] ?? '',
     });
     this.diveLog = addPage(this.diveLog, page);

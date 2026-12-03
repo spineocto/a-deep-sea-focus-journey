@@ -2,118 +2,78 @@
 
 > A Lovecraftian deep-sea Pomodoro timer. Focus to sink. Look away, and something looks back.
 
-Built with [Kiro](https://kiro.dev) for **Kiroween 2026** — Costume Contest category.
+Built with [Kiro](https://kiro.dev) for **Kiroween 2026**, Costume Contest category.
 
-## 專案簡介
+**Live demo:** https://spineocto.github.io/a-deep-sea-focus-journey/
 
-focus-core 是深海番茄鐘 web app 的核心計時與狀態管理模組。此模組實作專注計時、深度追蹤、分心懲罰、圖鑑解鎖邏輯與狀態持久化，但不包含視覺美術與動畫。目標是建立一個可測試、時間戳驅動、狀態明確的計時核心，為後續美術整合打好基礎。
+**Demo video:** _coming soon_
 
-## 功能特色
+![The storybook cover](docs/preview/round5-cover-closed.png)
 
-- **專注計時**：基於時間戳的精確計時系統，支援 15/25/45 分鐘專注輪
-- **深度追蹤**：專注時間轉換為潛水球深度（12 m/min），目標深度 10,900m（馬里亞納海溝）
-- **分心偵測**：使用 Page Visibility API 偵測分頁切換，超過 5 秒觸發上浮懲罰（20%）
-- **圖鑑系統**：收集 6 種深海生物卡片，涵蓋 5 個深度區間（Sunlit → Hadal）
-- **Demo 模式**：時間加速 60 倍，獨立儲存，用於快速展示與測試
-- **狀態持久化**：localStorage 自動儲存進度，關閉瀏覽器後可恢復
-- **休息機制**：短休息（5 分鐘）與長休息（15 分鐘，每 4 輪）
-- **終局狀態**：達到 10,900m 後觸發特殊終局並解鎖最終生物
+![The eye opens after you look away](docs/preview/round5-eye-3.png)
 
-## 技術架構
+![A codex card: Dumbo octopus](docs/preview/round4-card-dumbo-octopus.png)
 
-- **語言**：TypeScript（嚴格模式）
-- **建置工具**：Vite 5.0
-- **測試框架**：Vitest 1.0
-- **屬性測試**：fast-check 3.15（用於驗證時間戳穩定性、深度單調性等屬性）
-- **測試覆蓋**：341 個測試，16 個測試檔案
+## What it is
 
-## 安裝與執行
+A focus timer for people who struggle to stay on task. Each focus round sinks a small 1930s diving bell, with a Dumbo octopus companion inside, deeper toward the bottom of the Mariana Trench (10,900 m). When you leave the tab, you get no scolding pop-up. Something in the dark opens its eye and the bell drifts back up. Losing focus becomes part of the story.
 
-```bash
-# 安裝依賴
-npm install
+## How to play
 
-# 啟動開發伺服器（http://localhost:5173）
-npm run dev
+1. Pick 15, 25 or 45 minutes. Optionally write what you will focus on on the paper slip. Press `START DESCENT`.
+2. The bell sinks 12 m per focused minute. Time and depth come from timestamps, so a background tab does not slow the dive.
+3. The dive passes through five zones, each a chapter of the book: Sunlit (0-200 m), Twilight (200-1,000 m), Midnight (1,000-4,000 m), Abyssal (4,000-6,000 m) and Hadal (6,000 m+). Each zone is darker and stranger than the last.
+4. If the tab is hidden for more than 5 seconds, the eye opens and the caption reads `WARNING: SOMETHING IS WATCHING YOU`. The bell rises by 20% of this round's descent per event, at most 50% per round. One hidden stretch counts as one event. The eye comes closer with each distraction in a session. When you come back, the ink recedes and the octopus peeks out.
+5. Finishing a round lights up a creature in the searchlight and adds its card to the codex: six real deep-sea species with sourced depths. You get the shallowest zone's card you have not unlocked yet, never one deeper than the bell has reached. Each round also writes a handwritten dive log page, which you can save as a PNG.
+6. A 5-minute short break follows each round (oxygen refills). Every 4th round brings a 15-minute long break. Both can be skipped.
+7. At 10,900 m the searchlight finds supergiant amphipods (*Hirondellea gigas*), the sonar reports `SIGNAL DETECTED BELOW THE KNOWN DEPTH.`, and the book closes on its back cover. After that the timer keeps working, the codex is kept, and a quiet "dive again" option resets depth only.
 
-# 執行測試
-npm test
+There is no pause button. Abandoning a round keeps the depth already gained but gives no card. Closing the page mid-round counts as abandoning it. Depth never resets on its own and progress is saved in localStorage. Sound (per-zone ambience made with the Web Audio API) is off by default. The layout also works on phones.
 
-# 執行測試並產生覆蓋率報告
-npm run test:coverage
+## For judges: trying it fast
 
-# 建置生產版本
-npm run build
+A real dive to the bottom takes about 15 hours of focus. To see everything quickly:
 
-# 預覽生產版本
-npm run preview
-```
+- **Debug panel:** open the live demo with `?debug=1` (https://spineocto.github.io/a-deep-sea-focus-journey/?debug=1), or press **Shift+D** on a keyboard. The panel has:
+  - **Toggle demo mode**: time runs 60 times faster (a 25-minute round takes 25 seconds; a "DEMO x60" tag shows while it is on). Demo progress is saved separately and does not touch real progress. It can only be switched while idle.
+  - **Test distraction**: runs the real distraction sequence during a focus round, without switching tabs.
+  - **Depth slider and zone jumps** (Sunlit to Hadal, Ending), and **Preview 60s**, which animates the whole descent in about a minute. These only change the view, not your saved progress.
+  - **Codex** showcase (all unlocked / mixed) and **Play unlock** for the ink-in card reveal.
+  - **Eye 1/2/3**, **Return**, **Cover** and **Sample log** for the escalating eye, the return reaction, the cover and a dive log page.
+  - **Reset view** (or Escape) clears these previews.
+- **URL shortcuts:** `?zone=1` to `?zone=5`, `?depth=8000`, `?ending=1`, `?preview=1`, `?codex=all`. With `?debug=1` also `&eye=1|2|3`, `&return=1`, `&cover=1`, `&log=1`, `&reveal=1`.
 
-## 模組說明
+Suggested path: turn on demo mode, start a 15-minute round, switch tabs for more than 5 seconds, come back, and let the round finish to see the creature reveal.
 
-focus-core 包含 9 個核心模組：
+## Why it fits the Costume Contest
 
-1. **Config** (`src/config.ts`)  
-   集中設定檔，包含所有可調整參數（下沉速度、懲罰比例、休息時長、深度區間等）
+The whole app is dressed as a dark, hand-drawn picture book of the deep sea: paper grain, gouache washes and wobbly ink lines, with a muted ink palette and one warm amber lamp. Zone names are chapter headings, the codex is a naturalist's journal with pinned specimen drawings, and the app opens and closes like a book.
 
-2. **State Machine** (`src/state-machine.ts`)  
-   狀態機，管理 IDLE、FOCUSING、DISTRACTED、SHORT_BREAK、LONG_BREAK、ENDING 等狀態與轉換邏輯
+The art is not AI-generated and not flat vector. Python scripts in [`art/`](art) (Pillow + numpy) pre-render the zone backgrounds, bell, eye and creature engravings as small WebP files, with all tunable values (jitter, grain, glow, eye opacity) at the top of each script. The page adds light, motion and fog with CSS and Canvas.
 
-3. **Timer** (`src/timer.ts`)  
-   計時器模組，使用時間戳計算專注時間與剩餘時間，支援 Demo 模式加速與分心時段排除
-
-4. **Depth Calculator** (`src/depth-calculator.ts`)  
-   深度計算器，根據專注時間計算下沉深度，處理上浮懲罰與深度結算，判斷當前深度區間
-
-5. **Distraction Detector** (`src/distraction-detector.ts`)  
-   分心偵測器，判斷分頁隱藏時長是否超過閾值（5 秒），計算上浮懲罰（20%，累積上限 50%）
-
-6. **Codex Manager** (`src/codex-manager.ts`)  
-   圖鑑管理器，負責卡片選擇邏輯（最淺優先）、解鎖紀錄與終局卡片（Supergiant amphipod）特殊處理
-
-7. **Storage** (`src/storage.ts`)  
-   localStorage 持久化模組，負責儲存與載入進度、設定、圖鑑，支援 Demo 模式隔離
-
-8. **Demo Mode** (`src/demo-mode.ts`)  
-   演示模式管理，時間加速 60 倍，使用獨立 localStorage key，不影響正常進度
-
-9. **Application Controller** (`src/main.ts`)  
-   應用程式控制器，整合所有模組，處理 Page Visibility API、RAF Loop、狀態轉換邏輯與 UI 更新
-
-## 測試覆蓋
-
-- **測試檔案數**：16 個
-- **測試案例數**：341 個
-- **測試類型**：
-  - 單元測試：涵蓋所有核心模組的邏輯驗證
-  - 屬性測試：使用 fast-check 驗證時間戳穩定性、深度單調性、Zone 判斷一致性等屬性
-  - 整合測試：驗證完整流程（專注 → 完成 → 獲得卡片 → 休息 → IDLE）
-
-測試涵蓋範圍包括：
-- 時間戳計算與 Demo 模式加速
-- 深度計算與上浮懲罰邏輯
-- 狀態機轉換（合法與非法轉換）
-- 圖鑑選擇邏輯（最淺優先、Zone 限制、終局卡片）
-- localStorage 儲存與載入往返
-- 分心偵測（5 秒閾值、時間排除、懲罰上限）
-- 關頁重開邏輯（lastSeenAt 計算）
-
-## 開發狀態
-
-✅ **focus-core 核心邏輯已完成**  
-- 所有 9 個核心模組實作完成並通過測試
-- 暫時 UI 已實作，可完整測試所有功能
-- 測試覆蓋完整（341 個測試全部通過）
-
-⏳ **等待美術整合**  
-- 深海場景視覺設計
-- 潛水球動畫與深度指示器
-- 生物卡片插畫與揭露動畫
-- 分心觸發的視覺效果（巨眼、陰影）
-- 音效整合（sonar ping、procedural zone ambience）
+The spooky parts do a job. The eye is the distraction penalty. Ink bleeding in from the page edges shows that you looked away. Locked codex cards are silhouettes, and a card "inks in" when you earn it. The companion is never scared or hidden.
 
 ## How Kiro was used
-_Spec-driven development, steering docs, hooks — write-up coming soon._ See [`/.kiro`](.kiro).
+
+- **Specs:** the core (timer, depth, state machine, distraction rule, codex, storage) was planned in [`.kiro/specs/focus-core/`](.kiro/specs/focus-core) as requirements, design and tasks before any feature code. The code still follows that module split.
+- **Steering:** [`.kiro/steering/`](.kiro/steering) holds the product rules, the visual style (with a "Never" list), the tech rules and the language rules, so the look stayed consistent across many sessions.
+- **Hooks:** [`.kiro/hooks/`](.kiro/hooks) runs the related tests on save, checks CSS against the visual rules, reminds to re-render art after editing a script, and recaptures preview screenshots on demand.
+- **Vibe coding:** the things that had to be seen rather than specified (how close the eye gets, the ink recede, the cover swing, the ambience) were tuned by describing the feeling, screenshotting and adjusting.
+
+Full write-up: [`docs/how-kiro-was-used.md`](docs/how-kiro-was-used.md). Kiro config: [`/.kiro`](.kiro).
+
+## Tech
+
+Vite + TypeScript, no framework, no backend. All tunable numbers live in [`src/config.ts`](src/config.ts). Tests use Vitest and fast-check (property-based tests): 413 tests in 24 files, all passing.
+
+Run locally:
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npx vitest run     # run the tests once
+npm run build      # production build into dist/
+```
 
 ## License
 MIT

@@ -45,7 +45,8 @@ let selectedDuration: number | null = null;
 
 // 追蹤上一次的狀態用於偵測卡片揭露
 let previousState: AppState | null = null;
-let previousCodexCount = 0;
+/** True from a round's end until its card and log page are closed. */
+let breakClockHeld = false;
 /** Debug: pin the eye level (?eye=1|2|3) regardless of real distractions. */
 let eyeLevelOverride: number | null = null;
 /**
@@ -63,7 +64,7 @@ let endingPreview = false;
  * @param currentState - 當前的應用程式狀態
  * @param endingSeen - 是否已經看過 ENDING 狀態（用於顯示低調的 Dive Again 按鈕）
  */
-export function updateButtonVisibility(currentState: AppState, endingSeen: boolean): void {
+export function updateButtonVisibility(currentState: AppState, endingSeen: boolean, atSurface = false): void {
   // 取得 DOM 元素參照
   const durationSelection = document.getElementById('duration-selection');
   const startButton = document.getElementById('start-button');
@@ -92,8 +93,8 @@ export function updateButtonVisibility(currentState: AppState, endingSeen: boole
       durationSelection?.classList.remove('hidden');
       startButton?.classList.remove('hidden');
       
-      // 如果已經看過 ENDING，顯示低調的 Dive Again 按鈕
-      if (endingSeen) {
+      // 如果已經看過 ENDING，顯示低調的 Dive Again 按鈕（已回到海面時不顯示）
+      if (endingSeen && !atSurface) {
         diveAgainSubtleButton?.classList.remove('hidden');
       }
       break;
@@ -243,26 +244,21 @@ function updateUI(): void {
   const timerState = state.timerState;
   const depthState = state.depthState;
   
-  // 偵測卡片揭露（當從 FOCUSING 轉換到 BREAK/ENDING 且卡片數量增加）
-  if (previousState === AppState.FOCUSING && 
-      (currentState === AppState.SHORT_BREAK || 
-       currentState === AppState.LONG_BREAK || 
+  // A finished round shows the card it drew: a new species, or a duplicate
+  // record when every reached zone is already logged.
+  if (previousState === AppState.FOCUSING &&
+      (currentState === AppState.SHORT_BREAK ||
+       currentState === AppState.LONG_BREAK ||
        currentState === AppState.ENDING)) {
-    
-    const currentCodexCount = state.codexState.unlockedCards.length;
-    
-    if (currentCodexCount > previousCodexCount || previousCodexCount === 0) {
-      // 有新卡片解鎖或是第一次（顯示最新的卡片）
-      const latestCard = state.codexState.unlockedCards[state.codexState.unlockedCards.length - 1];
-      if (latestCard) {
-        const isDuplicate = latestCard.obtainedCount > 1;
-        showCardReveal(latestCard.cardId, isDuplicate);
-      }
+    const drawn = appController.consumeLastRoundCard();
+    if (drawn) {
+      // Reading the card and the log page should not use up the break.
+      breakClockHeld = currentState !== AppState.ENDING;
+      if (breakClockHeld) appController.holdBreakClock();
+      showCardReveal(drawn.cardId, drawn.isDuplicate);
     }
-    
-    previousCodexCount = state.codexState.unlockedCards.length;
   }
-  
+
   // Coming back after a distraction: the ink recedes and the companion peeks out.
   if (previousState === AppState.DISTRACTED && currentState === AppState.FOCUSING) {
     playReturn();
@@ -405,7 +401,7 @@ function updateUI(): void {
   ambient.update(currentDepth, currentState, now, descentRate);
 
   // 10. 更新按鈕可見性
-  updateButtonVisibility(currentState, state.endingSeen);
+  updateButtonVisibility(currentState, state.endingSeen, depthState.totalDepth <= 0);
 
   // 11. Focus-goal slip: editable before the dive, pinned faintly during it.
   const goal = state.session.focusGoal;
@@ -496,6 +492,16 @@ function hideCardReveal(): void {
     modal.classList.remove('active');
   }
   showPendingDiveLog();
+  releaseBreakClock();
+}
+
+/** Once nothing from the finished round is on screen, the break starts counting. */
+function releaseBreakClock(): void {
+  if (!breakClockHeld) return;
+  if (document.getElementById('card-reveal')?.classList.contains('active')) return;
+  if (document.getElementById('dive-log')?.classList.contains('active')) return;
+  breakClockHeld = false;
+  appController.restartBreakClock();
 }
 
 // ---- Storybook cover -------------------------------------------------------
@@ -656,12 +662,15 @@ function showDiveLog(page: DiveLogPage): void {
 function hideDiveLog(): void {
   document.getElementById('dive-log')?.classList.remove('active');
   shownLogPage = null;
+  releaseBreakClock();
 }
 
 /** Show the page written at the end of a round, once no card is on screen. */
 function showPendingDiveLog(): void {
   if (!pendingLogPage) return;
   if (document.getElementById('card-reveal')?.classList.contains('active')) return;
+  // The ending's back cover and CONTINUE / DIVE AGAIN come first; the page waits.
+  if (appController.getState().stateMachine.getState() === AppState.ENDING) return;
   const page = pendingLogPage;
   pendingLogPage = null;
   showDiveLog(page);
@@ -1034,7 +1043,6 @@ function initApp(): void {
   // 初始化追蹤變數
   const initialState = appController.getState();
   previousState = initialState.stateMachine.getState();
-  previousCodexCount = initialState.codexState.unlockedCards.length;
   
   // 2. 綁定時長選擇按鈕
   const duration15 = document.getElementById('duration-15');
@@ -1118,6 +1126,7 @@ function initApp(): void {
   endingConfirmButton?.addEventListener('click', () => {
     if (endEndingPreview()) return;
     appController.handleEndingConfirmed();
+    if (selectedDuration === null) selectDuration(duration25);
   });
   
   // 7. 綁定 DIVE AGAIN 按鈕（兩個）
@@ -1127,10 +1136,12 @@ function initApp(): void {
   diveAgainButton?.addEventListener('click', () => {
     if (endEndingPreview()) return;
     appController.handleDiveAgain();
+    if (selectedDuration === null) selectDuration(duration25);
   });
   
   diveAgainSubtleButton?.addEventListener('click', () => {
     appController.handleDiveAgain();
+    if (selectedDuration === null) selectDuration(duration25);
   });
   
   // 8. 綁定 Toggle Demo Mode 按鈕

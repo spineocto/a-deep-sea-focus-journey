@@ -82,12 +82,16 @@ describe('distraction + round lifecycle', () => {
     expect(clean.session.eyeLevel).toBe(0);
   });
 
-  it('peak is retained even after decay', () => {
+  it('reports the round peak, then resets it for the next round', () => {
     let s = createInitialSessionState();
     s = registerDistraction(s);
     s = registerDistraction(s); // peak 2
-    const r = completeRound({ ...s, roundDistractions: 0 });
-    expect(r.session.eyeLevel).toBe(1); // decayed
-    expect(r.session.eyePeak).toBe(2); // peak kept
+    const r = completeRound(s);
+    expect(r.eyePeakThisRound).toBe(2);
+    expect(r.session.eyePeak).toBe(0);
+    // A clean next round logs no eye, even though the eye is still near.
+    const next = completeRound(r.session);
+    expect(next.eyePeakThisRound).toBe(0);
+    expect(next.session.eyeLevel).toBe(1); // eased back one step
   });
 });
