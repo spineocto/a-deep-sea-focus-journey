@@ -808,3 +808,51 @@ body.ambient-motion-off .scene[data-zone='4'] .hadal-eye { opacity: 0.5; }
   .scene.returning .co-lean, .scene.returning .cable { animation: none; }
   .scene.returning .ink-bleed { transition: opacity 1s linear; }
 }
+
+/* ---- Long break: docked beside the wreck --------------------------------
+   A dark ink silhouette of a sunken ship (art/out/wreck.webp, from
+   art/render_wreck.py) lying low on the sea floor, beside and below the
+   bell, never over it. It fades in slowly only during LONG_BREAK and drifts
+   a few pixels (the water moving, not the ship). Its src is set lazily in
+   main.ts. Darker and dimmer with depth; deep zones keep only its cold rim. */
+.wreck {
+  position: absolute;
+  left: 5vw;
+  bottom: -3vh;
+  width: min(48vw, 86vh);
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  /* shallow water: a little haze (the sea shows through); deeper: darker */
+  --wreck-op: 0.8;
+  --wreck-filter: brightness(1);
+  filter: var(--wreck-filter);
+  transition: opacity 4.5s var(--ease-slow);
+}
+.scene[data-zone='1'] .wreck { --wreck-op: 0.86; --wreck-filter: brightness(0.92) saturate(0.9); }
+.scene[data-zone='2'] .wreck { --wreck-op: 0.86; --wreck-filter: brightness(0.85) saturate(0.8); }
+.scene[data-zone='3'] .wreck { --wreck-op: 0.82; --wreck-filter: brightness(0.8) saturate(0.7); }
+.scene[data-zone='4'] .wreck { --wreck-op: 0.85; --wreck-filter: brightness(0.9) saturate(0.6); }
+
+.scene[data-state='LONG_BREAK'] .wreck {
+  opacity: var(--wreck-op);
+  animation: wreck-drift 26s ease-in-out infinite;
+}
+
+@keyframes wreck-drift {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-6px, 3px); }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  /* Phone: under the bell, above the SKIP BREAK button, bow toward the bell. */
+  .wreck { left: -14vw; bottom: 20vh; width: 112vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wreck { transition: opacity 3s linear; }
+  .scene[data-state='LONG_BREAK'] .wreck { animation: none; }
+}
+body.ambient-motion-off .scene[data-state='LONG_BREAK'] .wreck { animation: none; }
