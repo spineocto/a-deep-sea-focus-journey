@@ -1,5 +1,6 @@
 /* Design tokens. Fonts: IM Fell English (storybook display, OFL), Caveat (handwritten
-   naturalist notes, OFL), Inter (the one small-UI body face), and
+   naturalist notes, OFL), Cormorant Garamond (the small-caps UI label face, OFL;
+   replaced Inter on 2026-12-04 so labels read as book type), and
    IBM Plex Mono for live-ticking left-edge readouts that need column
    alignment, plus any other short numeral spot where a lone "0" would
    otherwise hit the IM Fell static webfont's broken standalone-zero glyph
@@ -23,7 +24,7 @@
   --font-hand: 'Caveat', 'Bradley Hand', cursive;
   --ink: #1d1a26;
   --paper: #d4cbb0;
-  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-ui: 'Cormorant Garamond', 'IM Fell English', Georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
   --ease-slow: cubic-bezier(0.4, 0, 0.2, 1);
@@ -44,6 +45,7 @@ body {
   background: var(--sea-0);
   color: var(--light);
   font-family: var(--font-ui);
+  font-weight: 600; /* Cormorant is light; small caps labels need the heavier cut */
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }

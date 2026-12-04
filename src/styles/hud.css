@@ -20,7 +20,7 @@
   display: none;
   font-family: var(--font-ui);
   font-style: normal;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.3em;
   color: rgba(var(--wrong), 0.9);
 }
@@ -66,7 +66,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: var(--track-label);
   text-transform: uppercase;
   color: var(--light-faint);
@@ -144,7 +144,7 @@
   top: -4px;
   left: 50%;
   transform: translate(-50%, -100%);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: var(--track-label);
   text-transform: uppercase;
   color: var(--light-faint);
@@ -167,7 +167,7 @@
   min-height: 2.4em;
   max-width: 24ch;
   text-align: center;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.5;
   font-weight: 500;
   letter-spacing: var(--track-label);
@@ -208,7 +208,7 @@
 }
 
 button.quiet {
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--light-faint);
@@ -237,7 +237,7 @@ button.quiet.faint {
 }
 
 button.primary {
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 500;
   letter-spacing: 0.4em;
   text-indent: 0.4em;
@@ -302,6 +302,9 @@ button:disabled {
 }
 @media (max-aspect-ratio: 1/1) and (max-width: 400px) {
   .wordmark { font-size: 13px; }
+  /* the serif labels are wider than the old sans: tighten them beside the wordmark */
+  .corner-group { gap: 12px; }
+  .corner-group button.quiet { font-size: 11px; letter-spacing: 0.14em; }
 }
 /* Short phones (e.g. 375x667): tighten the controls so the goal slip
    stays below the bell. */
@@ -372,14 +375,23 @@ body.ambient-motion-off .scene[data-zone='4'] .depth-readout { animation: none; 
 .goal-slip {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  width: 280px;
-  padding: 8px 14px 6px;
+  gap: 4px;
+  width: 270px;
+  padding: 14px 18px 12px;
   color: var(--ink);
-  background: var(--paper);
-  border-radius: 2px 3px 2px 4px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
-  transform: rotate(-1.2deg);
+  /* a torn scrap of the journal's own paper, not a flat card */
+  background: #e3d9ba url('../../art/out/paper.webp') 0 0 / 512px repeat;
+  background-blend-mode: soft-light;
+  box-shadow: inset 0 0 22px rgba(120, 92, 58, 0.22);
+  clip-path: polygon(
+    0% 9%, 4% 5%, 9% 8%, 15% 3%, 22% 7%, 30% 2%, 37% 6%, 45% 1%, 53% 6%, 61% 2%,
+    68% 7%, 76% 3%, 83% 8%, 90% 2%, 96% 6%, 100% 3%,
+    99% 30%, 100% 62%, 98.5% 92%,
+    93% 97%, 86% 94%, 78% 99%, 70% 95%, 61% 98%, 52% 94%, 43% 99%, 35% 95%,
+    26% 98%, 18% 94%, 10% 99%, 4% 95%, 0% 97%,
+    1% 64%, 0% 34%
+  );
+  transform: rotate(-1.6deg);
   opacity: 0.9;
   text-transform: none;
   letter-spacing: 0;
@@ -392,27 +404,31 @@ body.ambient-motion-off .scene[data-zone='4'] .depth-readout { animation: none; 
 .goal-slip-label {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 12px;
-  opacity: 0.7;
+  font-size: 14px;
+  color: rgba(70, 52, 38, 0.85);
 }
 .goal-input {
   font-family: var(--font-hand);
-  font-size: 18px;
-  line-height: 1.2;
-  height: 2.5em; /* two lines; the text wraps at word boundaries */
+  font-size: 21px;
+  line-height: 1.15;
+  height: 2.4em; /* two lines; the text wraps at word boundaries */
   resize: none;
   overflow-y: auto;
   scrollbar-width: none;
-  color: var(--ink);
+  color: #2a2230;
   background: transparent;
   border: 0;
-  border-bottom: 1px dashed rgba(29, 26, 38, 0.35);
+  /* a ruled ink line, slightly uneven like the rest of the line work */
+  background-image: linear-gradient(transparent calc(100% - 1px), rgba(60, 46, 36, 0.45) calc(100% - 1px));
+  background-size: 100% 1.15em;
+  background-position: 0 -0.1em;
   outline: none;
   width: 100%;
   padding: 0 0 2px;
   text-transform: none;
   letter-spacing: 0;
 }
+.goal-input::placeholder { color: rgba(60, 46, 36, 0.35); }
 
 /* Pinned faintly in the top-right corner while the bell descends. */
 .goal-pin {
@@ -427,8 +443,10 @@ body.ambient-motion-off .scene[data-zone='4'] .depth-readout { animation: none; 
   text-transform: none;
   letter-spacing: 0;
   color: var(--ink);
-  background: var(--paper);
-  border-radius: 2px 3px 2px 4px;
+  background: #e3d9ba url('../../art/out/paper.webp') 0 0 / 512px repeat;
+  background-blend-mode: soft-light;
+  clip-path: polygon(0% 12%, 8% 4%, 20% 10%, 34% 2%, 50% 9%, 66% 3%, 80% 10%, 92% 4%, 100% 9%,
+    99% 50%, 100% 92%, 88% 98%, 72% 92%, 56% 99%, 40% 93%, 24% 99%, 10% 93%, 0% 98%, 1% 52%);
   transform: rotate(1.6deg);
   opacity: 0;
   pointer-events: none;
