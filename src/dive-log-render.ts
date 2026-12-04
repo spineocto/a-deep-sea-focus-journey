@@ -84,8 +84,8 @@ export function sampleDiveLogPage(): DiveLogPage {
 const W = 900;
 const H = 1200;
 const INK = '#2a2230';
-const FONT_DISPLAY = "'IM Fell English', Georgia, serif";
-const FONT_HAND = "Caveat, 'Bradley Hand', cursive";
+const FONT_DISPLAY = "'IM Fell English', Georgia, 'LXGW WenKai TC', serif";
+const FONT_HAND = "Caveat, 'LXGW WenKai TC', 'Bradley Hand', cursive";
 
 function loadImage(url: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -107,6 +107,8 @@ export async function drawPageToCanvas(
       document.fonts.load(`40px ${FONT_DISPLAY}`),
       document.fonts.load(`italic 24px ${FONT_DISPLAY}`),
       document.fonts.load(`40px ${FONT_HAND}`),
+      // Chinese glyphs come in unicode-range chunks; load the ones this page uses.
+      document.fonts.load(`40px ${FONT_HAND}`, `${page.goal}${page.creatures.join('')}`),
     ]).catch(() => undefined);
   }
   const canvas = document.createElement('canvas');

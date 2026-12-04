@@ -111,26 +111,44 @@ export function wrapText(
   maxWidth: number,
   maxLines: number,
 ): string[] {
-  const words = text.split(/\s+/).filter((w) => w !== '');
-  if (words.length === 0 || maxLines < 1) return [];
+  // Tokens: a Latin word, or a single CJK character (Chinese has no spaces,
+  // so any character boundary is a valid break). `sp` = a space precedes it.
+  const tokens: { t: string; sp: boolean }[] = [];
+  const re = /\s+|[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef\u3000-\u303f]|[^\s\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef\u3000-\u303f]+/g;
+  let sawSpace = false;
+  for (const m of text.matchAll(re)) {
+    const t = m[0];
+    if (/^\s+$/.test(t)) { sawSpace = true; continue; }
+    tokens.push({ t, sp: sawSpace && tokens.length > 0 });
+    sawSpace = false;
+  }
+  if (tokens.length === 0 || maxLines < 1) return [];
+  const join = (a: string, b: { t: string; sp: boolean }): string => (b.sp ? `${a} ${b.t}` : `${a}${b.t}`);
   const lines: string[] = [];
   let i = 0;
-  while (i < words.length && lines.length < maxLines) {
+  while (i < tokens.length && lines.length < maxLines) {
     const isLast = lines.length === maxLines - 1;
-    let line = words[i] as string;
+    const lineStart = i;
+    let line = (tokens[i] as { t: string }).t;
     i++;
-    while (i < words.length && measure(`${line} ${words[i]}`) <= maxWidth) {
-      line = `${line} ${words[i]}`;
+    while (i < tokens.length && measure(join(line, tokens[i] as { t: string; sp: boolean })) <= maxWidth) {
+      line = join(line, tokens[i] as { t: string; sp: boolean });
       i++;
     }
-    if (isLast && i < words.length) {
-      // More text remains than fits: end the last line with an ellipsis.
-      let parts = line.split(' ');
-      while (parts.length > 1 && measure(`${parts.join(' ')}\u2026`) > maxWidth) parts = parts.slice(0, -1);
-      let last = parts.join(' ');
+    if (isLast && i < tokens.length) {
+      // More text remains than fits: end the last line with an ellipsis,
+      // dropping whole tokens first, then characters.
+      let end = i;
+      const build = (n: number): string => {
+        let out = (tokens[lineStart] as { t: string }).t;
+        for (let k = lineStart + 1; k < n; k++) out = join(out, tokens[k] as { t: string; sp: boolean });
+        return out;
+      };
+      while (end - lineStart > 1 && measure(`${build(end)}\u2026`) > maxWidth) end--;
+      let last = build(end);
       while (last.length > 1 && measure(`${last}\u2026`) > maxWidth) last = last.slice(0, -1);
       line = `${last}\u2026`;
-      i = words.length;
+      i = tokens.length;
     }
     lines.push(line);
   }

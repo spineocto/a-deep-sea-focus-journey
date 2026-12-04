@@ -1,6 +1,9 @@
 @import url('@fontsource/im-fell-english/latin-400.css');
 @import url('@fontsource/im-fell-english/latin-400-italic.css');
 @import url('@fontsource/caveat/latin-500.css');
+/* Chinese fallback: split by unicode-range, so only the chunks for the
+   characters actually on screen are downloaded. */
+@import url('@fontsource/lxgw-wenkai-tc/400.css');
 @import url('@fontsource/cormorant-garamond/latin-500.css');
 @import url('@fontsource/cormorant-garamond/latin-600.css');
 @import url('@fontsource/ibm-plex-mono/latin-300.css');

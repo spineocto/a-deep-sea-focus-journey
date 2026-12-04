@@ -1,6 +1,8 @@
 /* Design tokens. Fonts: IM Fell English (storybook display, OFL), Caveat (handwritten
    naturalist notes, OFL), Cormorant Garamond (the small-caps UI label face, OFL;
-   replaced Inter on 2026-12-04 so labels read as book type), and
+   replaced Inter on 2026-12-04 so labels read as book type), LXGW WenKai TC
+   (OFL) as the Chinese fallback for every face, so Chinese text such as a
+   focus goal reads as handwriting instead of a system font, and
    IBM Plex Mono for live-ticking left-edge readouts that need column
    alignment, plus any other short numeral spot where a lone "0" would
    otherwise hit the IM Fell static webfont's broken standalone-zero glyph
@@ -20,11 +22,11 @@
   --warm: 232, 160, 120; /* rgb triplet, used only for the bell glow */
   --wrong: 150, 52, 46; /* muted dark red for the hadal zone and warnings */
 
-  --font-display: 'IM Fell English', 'Iowan Old Style', Georgia, serif;
-  --font-hand: 'Caveat', 'Bradley Hand', cursive;
+  --font-display: 'IM Fell English', 'Iowan Old Style', Georgia, 'LXGW WenKai TC', serif;
+  --font-hand: 'Caveat', 'LXGW WenKai TC', 'Bradley Hand', cursive;
   --ink: #1d1a26;
   --paper: #d4cbb0;
-  --font-ui: 'Cormorant Garamond', 'IM Fell English', Georgia, serif;
+  --font-ui: 'Cormorant Garamond', 'IM Fell English', Georgia, 'LXGW WenKai TC', serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
   --ease-slow: cubic-bezier(0.4, 0, 0.2, 1);
@@ -46,6 +48,7 @@ body {
   color: var(--light);
   font-family: var(--font-ui);
   font-weight: 600; /* Cormorant is light; small caps labels need the heavier cut */
+  font-synthesis-weight: none; /* never fake-bold a face we only ship at one weight (e.g. Chinese) */
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }

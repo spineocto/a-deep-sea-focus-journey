@@ -610,7 +610,7 @@ function playReturn(): void {
 
 // ---- Pinned goal slip ----------------------------------------------------
 
-const GOAL_PIN_FONT = "500 17px Caveat, 'Bradley Hand', cursive";
+const GOAL_PIN_FONT = "500 17px Caveat, 'LXGW WenKai TC', 'Bradley Hand', cursive";
 const GOAL_PIN_TEXT_WIDTH = 224; // pin max-width minus its horizontal padding
 let goalPinKey = '';
 let goalPinCtx: CanvasRenderingContext2D | null = null;
@@ -1080,7 +1080,9 @@ function initApp(): void {
   goalInputEl?.addEventListener('input', () => appController.setFocusGoal(goalInputEl.value));
   goalInputEl?.addEventListener('keydown', (e) => {
     e.stopPropagation(); // typing must not trigger global shortcuts (Shift+D etc.)
-    if (e.key === 'Enter') {
+    // Enter while an IME (Zhuyin, Pinyin...) is composing picks a character;
+    // it must not end the goal.
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
       e.preventDefault(); // one-line goal: Enter confirms instead of adding a line
       goalInputEl.blur();
     }

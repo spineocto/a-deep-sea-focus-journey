@@ -97,6 +97,24 @@ describe('wrapText', () => {
   it('does not add an ellipsis when the text exactly fits', () => {
     expect(wrapText(measure, 'aaaa bbbb cccc dddd', 90, 2)).toEqual(['aaaa bbbb', 'cccc dddd']);
   });
+
+  it('wraps Chinese between characters (no spaces needed)', () => {
+    const lines = wrapText(measure, '把第三章的筆記全部整理完', 60, 2);
+    expect(lines).toEqual(['把第三章的筆', '記全部整理完']);
+  });
+
+  it('ends long Chinese with an ellipsis inside the width', () => {
+    const lines = wrapText(measure, '把第三章的筆記全部整理完然後寫報告', 60, 2);
+    expect(lines).toHaveLength(2);
+    expect(lines[1]?.endsWith('\u2026')).toBe(true);
+    expect(measure(lines[1] as string)).toBeLessThanOrEqual(60);
+  });
+
+  it('keeps Latin words whole when mixed with Chinese', () => {
+    const lines = wrapText(measure, '寫完 Kiroween 報告', 120, 2);
+    expect(lines.join('|')).not.toMatch(/Kiro\||\|ween/);
+    expect(lines.join('').replace(/ /g, '')).toBe('寫完Kiroween報告');
+  });
 });
 
 describe('explorerLine', () => {
