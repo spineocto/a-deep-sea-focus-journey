@@ -1,11 +1,12 @@
 /**
  * Codex Manager 模組
  * 
- * 管理深海生物卡片的解鎖邏輯，包含 6 張真實深海生物卡片。
- * 實作最淺優先選擇邏輯，確保遊戲進度合理且具收集動機。
+ * 管理深海生物卡片的解鎖邏輯，共 10 張卡片（9 種一般生物 + 1 張終局卡）。
+ * 每張一般卡片有自己的解鎖深度 unlockDepth：完成一輪時，揭露「已達深度內、
+ * 尚未解鎖、unlockDepth 最小」的那一張（2026-12-03 起取代「每區一張」）。
  */
 
-import { Config, type Zone } from './config.js';
+import type { Zone } from './config.js';
 
 /**
  * 生物卡片介面
@@ -20,6 +21,11 @@ export interface CreatureCard {
   /** Short field note shown on the card (handwritten voice). Data sources live in the README. */
   readonly facts: string;
   readonly isEndingCard: boolean; // Supergiant amphipod 特殊標記
+  /**
+   * 解鎖深度 (m)：totalDepth >= unlockDepth 才可能揭露這張卡。
+   * 終局卡不看這個值（只在 ENDING 觸發時給出）。
+   */
+  readonly unlockDepth: number;
 }
 
 /**
@@ -47,7 +53,7 @@ export interface UnlockResult {
 }
 
 /**
- * 6 張真實深海生物卡片定義
+ * 10 張真實深海生物卡片定義（依 unlockDepth 由淺到深，終局卡在最後）
  * 資料來源：docs/codex.md
  */
 export const CREATURE_CARDS: readonly CreatureCard[] = [
@@ -59,7 +65,8 @@ export const CREATURE_CARDS: readonly CreatureCard[] = [
     commonNameZh: '海月水母',
     depthRange: '0-1,250 m',
     facts: 'Drifts where the light is still kind. Four pale rings sit in its crown, and I could not tell if they were watching me.',
-    isEndingCard: false
+    isEndingCard: false,
+    unlockDepth: 0
   },
   {
     id: 'barreleye',
@@ -69,7 +76,8 @@ export const CREATURE_CARDS: readonly CreatureCard[] = [
     commonNameZh: '桶眼魚',
     depthRange: '600-800 m',
     facts: 'Its head is a dome of glass, and the green eyes beneath it turn upward, searching the dark for whatever sinks. I hope it is not me.',
-    isEndingCard: false
+    isEndingCard: false,
+    unlockDepth: 200
   },
   {
     id: 'humpback-anglerfish',
@@ -79,7 +87,30 @@ export const CREATURE_CARDS: readonly CreatureCard[] = [
     commonNameZh: '黑魔鬼鮟鱇',
     depthRange: '100-3,600 m',
     facts: 'One small lantern, held out above a very large mouth. The lantern is lovely. That is the whole trick.',
-    isEndingCard: false
+    isEndingCard: false,
+    unlockDepth: 1000
+  },
+  {
+    id: 'gulper-eel',
+    zone: 'Midnight',
+    scientificName: 'Eurypharynx pelecanoides',
+    commonNameEn: 'Pelican eel',
+    commonNameZh: '寬咽魚',
+    depthRange: '500-7,625 m',
+    facts: 'Almost all mouth, and a tail that ends in a small pink light. It opened its jaw wider than its whole head, then let me pass.',
+    isEndingCard: false,
+    unlockDepth: 2000
+  },
+  {
+    id: 'tripodfish',
+    zone: 'Midnight',
+    scientificName: 'Bathypterois grallator',
+    commonNameEn: 'Tripodfish',
+    commonNameZh: '三腳架魚',
+    depthRange: '878-4,720 m',
+    facts: 'It stands on three long fin rays, facing the current, and waits for food to drift into its reach. It has stood like that all night. So have I.',
+    isEndingCard: false,
+    unlockDepth: 3000
   },
   {
     id: 'dumbo-octopus',
@@ -89,7 +120,19 @@ export const CREATURE_CARDS: readonly CreatureCard[] = [
     commonNameZh: '小飛象章魚',
     depthRange: '1,000-7,000 m',
     facts: 'It flaps its ear-fins and passes slowly, as if it has been here since before the water. It was not afraid of my lamp.',
-    isEndingCard: false
+    isEndingCard: false,
+    unlockDepth: 4000
+  },
+  {
+    id: 'sea-pig',
+    zone: 'Abyssal',
+    scientificName: 'Scotoplanes globosa',
+    commonNameEn: 'Sea pig',
+    commonNameZh: '海豬',
+    depthRange: '550-6,700 m',
+    facts: 'A small pink herd walks the mud on soft tube feet, eating what falls from far above. Not one of them looked up.',
+    isEndingCard: false,
+    unlockDepth: 5000
   },
   {
     id: 'mariana-snailfish',
@@ -99,7 +142,19 @@ export const CREATURE_CARDS: readonly CreatureCard[] = [
     commonNameZh: '馬里亞納獅子魚',
     depthRange: '6,198-8,178 m',
     facts: 'Soft as wet paper, and living under a weight that folds steel. I wrote its name very gently.',
-    isEndingCard: false
+    isEndingCard: false,
+    unlockDepth: 6000
+  },
+  {
+    id: 'xenophyophore',
+    zone: 'Hadal',
+    scientificName: 'Xenophyophorea',
+    commonNameEn: 'Xenophyophore',
+    commonNameZh: '巨型變形蟲',
+    depthRange: 'down to 10,641 m',
+    facts: 'One single cell, as big as my fist, building itself a house out of sand. It has been patient longer than anything alive should be.',
+    isEndingCard: false,
+    unlockDepth: 8500
   },
   {
     id: 'supergiant-amphipod',
@@ -109,7 +164,8 @@ export const CREATURE_CARDS: readonly CreatureCard[] = [
     commonNameZh: '巨型端足類',
     depthRange: '6,800-11,000 m',
     facts: 'Where no fish can follow, they wait and eat whatever falls. Something has fallen here before us.',
-    isEndingCard: true
+    isEndingCard: true,
+    unlockDepth: 10900 // 只作顯示用；終局卡只在 ENDING 觸發時給出
   }
 ] as const;
 
@@ -171,38 +227,27 @@ class CodexManagerImpl implements CodexManager {
       return this.unlockOrMarkDuplicate(endingCard, codexState);
     }
 
-    // 一般情況：從前 5 張卡片中選擇（排除終局卡）
+    // 一般情況：只看非終局卡，依 unlockDepth 判斷能不能拿到
     const normalCards = CREATURE_CARDS.filter(c => !c.isEndingCard);
     const unlockedIds = new Set(codexState.unlockedCards.map(u => u.cardId));
+    const reachable = normalCards.filter(c => totalDepth >= c.unlockDepth);
 
-    // 1. 找出所有尚未解鎖的卡片
-    const lockedCards = normalCards.filter(c => !unlockedIds.has(c.id));
-
-    // 2. 找出所有已達深度的卡片（深度 >= zone 最小值）
-    const reachableLockedCards = lockedCards.filter(c => {
-      const cardZone = this.getZoneForCard(c);
-      return cardZone ? totalDepth >= cardZone.min : false;
-    });
-
-    // 3. 如果有可達的未解鎖卡片，選擇最淺的
-    if (reachableLockedCards.length > 0) {
-      const shallowestCard = this.findShallowestCard(reachableLockedCards);
-      return this.unlockOrMarkDuplicate(shallowestCard, codexState);
+    // 1. 已達深度、尚未解鎖的卡片中，選 unlockDepth 最小的
+    //    （一輪跳過好幾個門檻時，之後每輪依序補上一張）
+    const reachableLocked = reachable.filter(c => !unlockedIds.has(c.id));
+    if (reachableLocked.length > 0) {
+      const next = reachableLocked.reduce((p, c) => (c.unlockDepth < p.unlockDepth ? c : p));
+      return this.unlockOrMarkDuplicate(next, codexState);
     }
 
-    // 4. 所有已達 Zone 的卡片都已解鎖 → 記錄重複獲得
-    // 從已解鎖的卡片中選擇已達深度的最深卡片（修正：改為最深）
-    const unlockedReachableCards = normalCards.filter(c => {
-      const cardZone = this.getZoneForCard(c);
-      return cardZone ? totalDepth >= cardZone.min && unlockedIds.has(c.id) : false;
-    });
-
-    if (unlockedReachableCards.length > 0) {
-      const deepestUnlocked = this.findDeepestCard(unlockedReachableCards);
-      return this.unlockOrMarkDuplicate(deepestUnlocked, codexState);
+    // 2. 已達深度的卡片都解鎖了 → 重複紀錄：已解鎖、已達深度中最深的那張
+    const reachableUnlocked = reachable.filter(c => unlockedIds.has(c.id));
+    if (reachableUnlocked.length > 0) {
+      const deepest = reachableUnlocked.reduce((p, c) => (c.unlockDepth > p.unlockDepth ? c : p));
+      return this.unlockOrMarkDuplicate(deepest, codexState);
     }
 
-    // 理論上不會到這裡（第一輪一定可以拿到 Moon jellyfish）
+    // 理論上不會到這裡（Moon jellyfish 的 unlockDepth 是 0，第一輪一定拿得到）
     throw new Error('No card available for current depth');
   }
 
@@ -218,45 +263,6 @@ class CodexManagerImpl implements CodexManager {
 
   getCard(cardId: string): CreatureCard | undefined {
     return CREATURE_CARDS.find(c => c.id === cardId);
-  }
-
-  /**
-   * 取得卡片對應的 Zone 定義
-   */
-  private getZoneForCard(card: CreatureCard) {
-    return Config.zones.find(z => z.name === card.zone);
-  }
-
-  /**
-   * 找出陣列中最淺的卡片（zone 最小值最小）
-   */
-  private findShallowestCard(cards: CreatureCard[]): CreatureCard {
-    return cards.reduce((prev, curr) => {
-      const prevZone = this.getZoneForCard(prev);
-      const currZone = this.getZoneForCard(curr);
-      
-      if (!prevZone || !currZone) {
-        return prev;
-      }
-      
-      return prevZone.min < currZone.min ? prev : curr;
-    });
-  }
-
-  /**
-   * 找出陣列中最深的卡片（zone 最小值最大）
-   */
-  private findDeepestCard(cards: CreatureCard[]): CreatureCard {
-    return cards.reduce((prev, curr) => {
-      const prevZone = this.getZoneForCard(prev);
-      const currZone = this.getZoneForCard(curr);
-      
-      if (!prevZone || !currZone) {
-        return prev;
-      }
-      
-      return prevZone.min > currZone.min ? prev : curr;
-    });
   }
 
   /**

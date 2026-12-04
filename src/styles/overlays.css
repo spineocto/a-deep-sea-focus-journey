@@ -166,6 +166,15 @@
   padding: 4px 4px 8px;
 }
 
+/* Ten cards: on wide, tall-enough screens use three columns so the whole
+   journal fits without scrolling; phones keep two columns and scroll. */
+@media (min-width: 900px) and (min-height: 640px) {
+  .codex-panel { width: min(540px, 46vw); }
+  .codex-list { grid-template-columns: repeat(3, 1fr); gap: 12px 14px; }
+  .codex-list .codex-item-name { font-size: 18px; }
+  .codex-list .codex-q { font-size: 44px; }
+}
+
 .codex-item {
   display: flex;
   flex-direction: column;

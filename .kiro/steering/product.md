@@ -30,7 +30,7 @@ IDLE → FOCUSING → (DISTRACTED ↔ FOCUSING) → SHORT_BREAK / LONG_BREAK →
 - Demo mode (×60) that does not pollute real progress
 
 ## Mechanic rules (decided 2026-11-19)
-1. Codex reveal: a completed round reveals the card of the shallowest zone not yet unlocked, but never a zone deeper than the bell has reached. So round 1 is always the moon jellyfish. When every reached zone is unlocked → duplicate record.
+1. Codex reveal (expanded 2026-12-03, replaces "one card per zone"): every non-ending card has its own `unlockDepth` (0, 200, 1,000, 2,000, 3,000, 4,000, 5,000, 6,000, 8,500 m). A completed round reveals the locked non-ending card with the smallest `unlockDepth` that is <= total depth after the round, so it is never deeper than the bell has reached and a long round catches up one card per round. So round 1 is always the moon jellyfish. When every reachable card is unlocked → duplicate record of the deepest unlocked reachable card. The ending card only comes with the ending. `zone` stays on each card for display.
 2. Distraction: the tab must be hidden for more than 5 s to count. One hidden stretch = one event, however long it lasts.
 3. No pause button. Abandon keeps the depth already gained but gives no card for that round.
 4. Closing the page mid-focus = abandon (depth kept). Closing during a break = break finished.
@@ -48,8 +48,8 @@ Dropped (2026-11-19): shipwreck interior scene. Long break = docked beside the w
 | Short break | 5 min (skippable) |
 | Long break | 15 min (skippable), every 4 rounds |
 | Companion | 1 small Dumbo octopus (Grimpoteuthis) |
-| Codex | 6 real species, one per zone + ending card (see docs/codex.md). Facts must be real and sourced. |
-| Duplicates | Zone full → duplicate record, no new slot |
+| Codex | 10 cards (expanded 2026-12-03): 9 real species, each with its own unlock depth, + ending card (see docs/codex.md). Facts must be real and sourced. |
+| Duplicates | Nothing new within reach → duplicate record, no new slot |
 | Oxygen | Drains slowly while focusing, refills on break; never forces a stop |
 
 ## Never

@@ -206,7 +206,10 @@ function renderCodex(unlocked: { cardId: string; obtainedCount: number }[]): voi
   const key = unlocked.map(u => `${u.cardId}:${u.obtainedCount}`).join('|');
   if (key === codexKey) return;
   codexKey = key;
-  setText('codex-count', `${unlocked.length}/${CREATURE_CARDS.length}`);
+  // Count only ids this build knows: an old save may carry ids from an
+  // earlier card list, and those must not inflate the count.
+  const known = CREATURE_CARDS.filter(c => unlocked.some(u => u.cardId === c.id)).length;
+  setText('codex-count', `${known}/${CREATURE_CARDS.length}`);
   const list = document.getElementById('codex-display');
   if (!list) return;
   list.innerHTML = CREATURE_CARDS.map(card => {
@@ -222,10 +225,10 @@ function renderCodex(unlocked: { cardId: string; obtainedCount: number }[]): voi
 /**
  * Debug-only codex showcase. Renders a synthetic unlocked list into the
  * drawer and opens it, WITHOUT touching real storage. 'all' unlocks every
- * card; 'mixed' unlocks the first three and leaves the rest as silhouettes.
+ * card; 'mixed' unlocks the first four and leaves the rest as silhouettes.
  */
 export function showcaseCodex(mode: 'all' | 'mixed', open: (v: boolean) => void): void {
-  const cards = mode === 'all' ? CREATURE_CARDS : CREATURE_CARDS.slice(0, 3);
+  const cards = mode === 'all' ? CREATURE_CARDS : CREATURE_CARDS.slice(0, 4);
   codexShowcaseLock = true;
   codexKey = '__showcase__' + mode; // bypass the real-state cache
   renderCodex(cards.map(c => ({ cardId: c.id, obtainedCount: 1 })));
@@ -901,7 +904,7 @@ function initApp(): void {
   }
 
   // Debug: replay the full unlock (ink-in, then colour wash) on a card without
-  // touching game state. Button "Play unlock" cycles through the six cards;
+  // touching game state. Button "Play unlock" cycles through every card;
   // ?debug=1&reveal=1 plays the first one on load, ?reveal=<card id> picks one.
   let unlockDemoIdx = 0;
   let debugCardOpen = false;
