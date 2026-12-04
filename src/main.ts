@@ -808,6 +808,8 @@ function initApp(): void {
     if (!codexPanel) return;
     codexPanel.hidden = !open;
     codexToggle?.setAttribute('aria-expanded', String(open));
+    // Phones: the drawer covers the header, so its buttons step aside (hud.css).
+    document.getElementById('app')?.classList.toggle('codex-open', open);
   };
   codexToggle?.addEventListener('click', () => setCodexOpen(codexPanel?.hidden ?? false));
   document.getElementById('codex-close')?.addEventListener('click', () => setCodexOpen(false));

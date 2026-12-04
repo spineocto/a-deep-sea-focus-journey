@@ -64,7 +64,7 @@ Full write-up: [`docs/how-kiro-was-used.md`](docs/how-kiro-was-used.md). Kiro co
 
 ## Tech
 
-Vite + TypeScript, no framework, no backend. All tunable numbers live in [`src/config.ts`](src/config.ts). Tests use Vitest and fast-check (property-based tests): 410 tests in 24 files, all passing.
+Vite + TypeScript, no framework, no backend. All tunable numbers live in [`src/config.ts`](src/config.ts). Tests use Vitest and fast-check (property-based tests): 415 tests in 24 files, all passing.
 
 Run locally:
 

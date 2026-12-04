@@ -489,3 +489,10 @@ body.ambient-motion-off .scene[data-zone='4'] .depth-readout { animation: none; 
   .goal-slip { width: min(88vw, 340px); padding: 10px 16px 8px; }
   .goal-input { font-size: 18px; }
 }
+
+/* Phones: the open codex drawer spans almost the full width, so the header's
+   SOUND / CODEX buttons would sit under its CLOSE. Hide them while it is open. */
+@media (max-width: 600px) {
+  #app.codex-open #codex-toggle,
+  #app.codex-open #sound-toggle { visibility: hidden; }
+}
