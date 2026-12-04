@@ -382,11 +382,254 @@ def amphipod():
     return p
 
 
+# ---- four extra codex animals (2026-12) --------------------------------
+# Each has its own Plate seed, and nothing here touches module-level RNG, so
+# the six plates above render byte-identically.
+def curve(ctrl, n=40):
+    """Catmull-Rom through control points -> smooth polyline."""
+    pts = [ctrl[0]] + list(ctrl) + [ctrl[-1]]
+    out = []
+    for i in range(1, len(pts) - 2):
+        p0, p1, p2, p3 = pts[i - 1], pts[i], pts[i + 1], pts[i + 2]
+        for t in np.linspace(0, 1, n, endpoint=False):
+            t2, t3 = t * t, t * t * t
+            out.append(tuple(0.5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2
+                                    + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3) for k in (0, 1)))
+    out.append(ctrl[-1])
+    return out
+
+
+def tube(line, w0, w1, power=1.0):
+    """Polygon of a tapering tube around a centreline (half-widths w0 -> w1)."""
+    left, right = [], []
+    n = len(line)
+    for i, (x, y) in enumerate(line):
+        a, b = line[max(i - 1, 0)], line[min(i + 1, n - 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(dx, dy) or 1
+        nx, ny = -dy / L, dx / L
+        t = i / (n - 1)
+        w = w0 + (w1 - w0) * t ** power
+        left.append((x + nx * w, y + ny * w))
+        right.append((x - nx * w, y - ny * w))
+    return left + right[::-1]
+
+
+def offset(line, d):
+    out = []
+    n = len(line)
+    for i, (x, y) in enumerate(line):
+        a, b = line[max(i - 1, 0)], line[min(i + 1, n - 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(dx, dy) or 1
+        dd = d(i / (n - 1)) if callable(d) else d
+        out.append((x - dy / L * dd, y + dx / L * dd))
+    return out
+
+
+def glow(p, x, y, r, color, alpha, blur):
+    lay = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+    ImageDraw.Draw(lay).ellipse((x * S - r * S, y * S - r * S, x * S + r * S, y * S + r * S), fill=color + (alpha,))
+    p.img = Image.alpha_composite(p.img, lay.filter(ImageFilter.GaussianBlur(blur * S)))
+
+
+def floor_line(p, x0, x1, y, alpha=170):
+    segs, x = [], x0
+    while x < x1:
+        L = p.rnd.uniform(18, 46)
+        segs.append(p.wavy(x, y + p.rnd.uniform(-1.5, 1.5), min(x + L, x1), y + p.rnd.uniform(-1.5, 1.5), amp=1.2, waves=1, n=6))
+        x += L + p.rnd.uniform(3, 9)
+    p.strokes(segs, w=0.9, alpha=alpha, taper=False)
+    p.dots([(p.rnd.uniform(x0 + 10, x1 - 10), y + p.rnd.uniform(3, 12)) for _ in range(60)], r=0.6, alpha=110)
+    p.strokes([[(xx, y + 5 + p.rnd.uniform(0, 5)), (xx + p.rnd.uniform(6, 14), y + 5 + p.rnd.uniform(0, 5))]
+               for xx in np.linspace(x0 + 20, x1 - 30, 9)], w=0.5, alpha=90, taper=False)
+
+
+def gulper_eel():
+    p = Plate(89)
+    tone = (70, 72, 92)
+    # whip body: from behind the jaw hinge, sweeping right and curling under
+    spine = curve([(226, 234), (282, 246), (352, 282), (402, 350), (396, 418), (338, 452), (262, 448),
+                   (206, 420), (186, 388)], n=30)
+    body = tube(spine[:200], 13, 2.0, power=0.8)
+    p.part(body, tint=tone, tint_a=58, hatch=0.8, sp=5.4, light=(-1, -1), base_dark=0.15, stipple=1.4, angle=25)
+    # last stretch of the tail: a single fine inked thread
+    p.strokes([spine[199:]], w=1.0, alpha=220, taper=True)
+    # low dorsal / anal fin fringe along the body
+    fr = []
+    for i in range(8, 190, 6):
+        x, y = spine[i]
+        a, b = spine[i - 1], spine[i + 1]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(dx, dy) or 1
+        w = 13 + (2.0 - 13) * (i / 199) ** 0.8
+        for sg in (1, -1):
+            nx, ny = -dy / L * sg, dx / L * sg
+            fr.append([(x + nx * w, y + ny * w), (x + nx * (w + 4) - dx / L * 2, y + ny * (w + 4) - dy / L * 2)])
+    p.strokes(fr, w=0.45, alpha=120, taper=False)
+    # mouth gaping open like a pelican's: two very long jaws spread from a hinge far behind the
+    # tiny skull, the slack membrane between them forming a huge bag
+    hinge = (232, 230)
+    upper = curve([hinge, (190, 206), (134, 176), (80, 150)], n=10)
+    lower = curve([(hinge[0], hinge[1] + 8), (200, 270), (148, 304), (94, 322)], n=10)
+    bag = curve([(80, 150), (100, 196), (106, 246), (94, 322)], n=10)
+    sag = curve([(94, 322), (132, 350), (186, 340), (226, 290), (236, 242)], n=10)
+    p.part(upper + bag[1:] + sag[1:], tint=(60, 58, 76), tint_a=80, hatch=1.2, sp=4.6, light=(-1, -1),
+           base_dark=0.15, stipple=1.6, angle=62)
+    # the open gape: dark throat seen between the jaws
+    throat = curve([(80, 150), (104, 196), (110, 246), (94, 322)], n=10) + \
+        curve([(94, 322), (140, 300), (190, 268), (222, 238), (190, 214), (136, 186)], n=10)
+    p.fill_ink(throat, alpha=150, color=(28, 28, 44))
+    # folds of the slack membrane
+    p.strokes([curve([(110, 330), (150, 334), (196, 318)], n=8), curve([(124, 312), (170, 306), (210, 286)], n=8)],
+              w=0.7, alpha=170)
+    # the two long jaw bones
+    p.strokes([upper], w=2.1, alpha=245, taper=False)
+    p.strokes([lower], w=1.8, alpha=240, taper=False)
+    p.strokes([bag], w=0.8, alpha=180, taper=False)
+    # the tiny skull at the tip of the upper jaw, with its tiny eye
+    p.part(p.blob(96, 156, 20, 8, rot=0.45, amp=0.5, n=40), tint=(70, 72, 92), tint_a=80, hatch=1.2, sp=3.6,
+           light=(-1, -1), occlude=True, out_a=240)
+    p.fill_ink(p.blob(88, 150, 2.4, 2.4, amp=0.1, n=16), alpha=245)
+    # gill slit behind the hinge
+    p.strokes([[(232, 212), (236, 224), (232, 236)]], w=0.7, alpha=170)
+    # the light organ at the very tip of the tail: the only soft glow
+    tx, ty = spine[-1]
+    glow(p, tx, ty, 9, (236, 112, 120), 150, 5)
+    glow(p, tx, ty, 3.5, (255, 196, 190), 230, 1.2)
+    p.strokes([[(tx + 4 * math.cos(a), ty + 4 * math.sin(a)) for a in np.linspace(0, 6.28, 14)]], w=0.5, alpha=150, taper=False)
+    return p
+
+
+def tripodfish():
+    p = Plate(97)
+    tone = (190, 192, 198)
+    fy = 452
+    floor_line(p, 92, 440, fy)
+    # three stiff stilts: two pelvic rays + the lower ray of the tail
+    for (x0, y0, x1, w) in ((214, 262, 180, 1.9), (226, 264, 238, 2.0), (360, 254, 418, 1.9)):
+        ray = curve([(x0, y0), (x0 + (x1 - x0) * 0.5 + 4, (y0 + fy) / 2), (x1, fy - 1)], n=12)
+        p.strokes([ray], w=w, alpha=225, taper=True, wob=0.25)
+        p.dots([(x1, fy - 1)], r=1.3, alpha=200)
+    # tail fin (upper lobe forked, lower lobe runs into the long ray)
+    p.part([(330, 240), (374, 222), (392, 236), (368, 250), (370, 262), (346, 262)], tint=tone, tint_a=40,
+           hatch=0.8, sp=4.6, light=(-1, -1))
+    p.strokes([[(336, 246), (370 + i * 4, 226 + i * 6)] for i in range(5)], w=0.45, alpha=140)
+    # slender body facing left
+    outline = curve([(112, 236), (140, 224), (200, 218), (270, 226), (336, 238), (344, 252),
+                     (276, 262), (200, 266), (140, 258), (114, 246)], n=10)
+    p.part(outline, tint=tone, tint_a=46, hatch=0.8, sp=5.6, light=(-1, -1), stipple=1.3, angle=20)
+    # dorsal fin and small anal fin
+    p.part([(214, 220), (232, 196), (252, 200), (258, 222)], tint=tone, tint_a=36, hatch=0.7, sp=4.2, occlude=False)
+    p.strokes([[(220 + i * 8, 220), (232 + i * 5, 198 + i)] for i in range(4)], w=0.4, alpha=130)
+    p.part([(286, 260), (300, 274), (322, 270), (326, 254)], tint=tone, tint_a=34, hatch=0.7, sp=4.2, occlude=False)
+    # lateral line, gill cover, mouth, tiny eye
+    p.strokes([curve([(160, 236), (240, 240), (330, 246)], n=10)], w=0.5, alpha=120, taper=False)
+    p.strokes([curve([(168, 222), (176, 240), (168, 258)], n=6)], w=0.7, alpha=170)
+    p.strokes([[(112, 244), (124, 248), (136, 246)]], w=0.9, alpha=210)
+    p.fill_ink(p.blob(132, 234, 2.8, 2.8, amp=0.1, n=16), alpha=240)
+    # long pectoral feelers fanned up and forward over the head
+    for i in range(7):
+        a = math.radians(-150 + i * 9)
+        L = 150 + p.rnd.uniform(-10, 14) - i * 5
+        x1, y1 = 184 + L * math.cos(a), 226 + L * math.sin(a)
+        mid = (184 + L * 0.5 * math.cos(a + 0.12), 226 + L * 0.5 * math.sin(a + 0.12))
+        p.strokes([curve([(184, 228), mid, (x1, y1)], n=10)], w=0.8, alpha=200, taper=True, wob=0.3)
+    return p
+
+
+def sea_pig():
+    p = Plate(103)
+    tone = (226, 178, 180)
+    # far-side tube feet first, half hidden
+    for i in range(6):
+        x = 170 + i * 36
+        p.part(p.blob(x + 10, 370 + (i % 2) * 2, 6.5, 17, rot=0.15, amp=0.6, n=36), tint=tone, tint_a=34, hatch=0.35,
+               sp=4.2, light=(-1, -1), occlude=False, out_a=170)
+    # far papillae (behind the body)
+    for (bx, by, mx, my, tx, ty) in ((206, 236, 186, 178, 160, 140), (246, 224, 240, 166, 222, 122)):
+        p.part(tube(curve([(bx + 8, by), (mx + 10, my), (tx + 12, ty + 4)], n=16), 6.5, 0.8, power=1.3),
+               tint=(226, 178, 180), tint_a=30, hatch=0.5, sp=4.4, light=(-1, -1), out_a=160, angle=70)
+    # plump translucent body
+    body = curve([(104, 318), (122, 262), (178, 226), (260, 216), (338, 228), (392, 264), (412, 314),
+                  (392, 356), (330, 374), (250, 378), (170, 374), (122, 356)], n=10) + [(104, 318)]
+    p.part(body, tint=tone, tint_a=50, hatch=0.75, sp=6.2, light=(-1, -1.2), stipple=1.4, line_w=0.65)
+    # soft wrinkles and the faint inner gut showing through
+    p.strokes([curve([(150, 300), (240, 290), (330, 296), (392, 312)], n=10)], w=0.5, alpha=90, taper=False, wob=0.8)
+    p.strokes([curve([(140, 336), (230, 344), (320, 344), (388, 330)], n=10)], w=0.45, alpha=80, taper=False, wob=0.8)
+    p.dots([(p.rnd.uniform(140, 400), p.rnd.uniform(270, 350)) for _ in range(40)], r=0.6, alpha=90)
+    # near papillae: soft horns rising from the front of the back, bending forward
+    for (bx, by, mx, my, tx, ty) in ((176, 240, 150, 186, 118, 156), (214, 228, 200, 168, 172, 128),
+                                     (256, 220, 254, 168, 238, 136)):
+        line = curve([(bx, by + 6), (mx, my), (tx, ty)], n=16)
+        p.part(tube(line, 8, 1.0, power=1.3), tint=tone, tint_a=50, hatch=0.6, sp=4.4, light=(-1, -1), angle=70)
+    # near-side stubby tube feet
+    for i in range(6):
+        x = 160 + i * 38
+        p.part(p.blob(x, 378 + (i % 2) * 3, 7.5, 20, rot=-0.1, amp=0.7, n=36), tint=tone, tint_a=52, hatch=0.4,
+               sp=4.2, light=(-1, -1))
+        p.strokes([[(x - 5, 394 + (i % 2) * 3), (x, 398 + (i % 2) * 3), (x + 5, 394 + (i % 2) * 3)]], w=0.6, alpha=160)
+    # ring of short feeding tentacles at the front underside
+    for i in range(9):
+        a = math.radians(110 + i * 16)
+        cx, cy = 120, 344
+        x0, y0 = cx + 12 * math.cos(a), cy + 10 * math.sin(a)
+        x1, y1 = cx + 26 * math.cos(a) - 4, cy + 22 * math.sin(a) + 8
+        p.strokes([[(x0, y0), ((x0 + x1) / 2 + 2, (y0 + y1) / 2), (x1, y1)]], w=1.1, alpha=200)
+        p.strokes([[(x1, y1), (x1 - 3, y1 + 3)], [(x1, y1), (x1 + 3, y1 + 3)]], w=0.5, alpha=170, taper=False)
+    return p
+
+
+def xenophyophore():
+    p = Plate(109)
+    tone = (214, 206, 184)
+    fy = 410
+    floor_line(p, 78, 440, fy)
+    # a rounded, crumbly clump: lobes packed inside a low dome, the outer ones make a bumpy rim
+    lobes = []
+    for i in range(56):
+        ang = math.pi * (1.02 + 0.96 * p.rnd.random())
+        rad = p.rnd.random() ** 0.35
+        cx = 256 + 150 * rad * math.cos(ang)
+        cy = fy - 12 + 176 * rad * math.sin(ang)
+        r = p.rnd.uniform(22, 32)
+        lobes.append((cy, cx, r))
+    base = [(256 + 132 * math.cos(a), fy + 140 * math.sin(a)) for a in np.linspace(math.pi, 2 * math.pi, 40)]
+    p.part(base, tint=tone, tint_a=46, hatch=0.8, sp=5.2, light=(-1, -1), stipple=1.2, base_dark=0.05)
+    for (cy, cx, r) in sorted(lobes):
+        pts = p.blob(cx, cy, r, r * p.rnd.uniform(0.65, 0.9), rot=p.rnd.uniform(0, 3), amp=2.2, n=44)
+        pts = [(x, min(y, fy)) for x, y in pts]
+        p.part(pts, tint=tone, tint_a=44, hatch=0.62, sp=4.8, light=(-1, -1), stipple=1.6, line_w=0.6, base_dark=0.0,
+               angle=p.rnd.uniform(20, 60), out_a=215)
+        # meandering folds
+        a = p.rnd.uniform(0, 6.28)
+        p.strokes([curve([(cx + r * 0.7 * math.cos(a), cy + r * 0.55 * math.sin(a)),
+                          (cx + p.rnd.uniform(-6, 6), cy + p.rnd.uniform(-6, 6)),
+                          (cx - r * 0.7 * math.cos(a + 0.7), cy - r * 0.55 * math.sin(a + 0.7))], n=6)],
+                  w=0.55, alpha=150, wob=0.6)
+    # lacy texture: many tiny open pore rings of uneven size (no filled dots, so nothing reads as eyes)
+    rings = []
+    for _ in range(220):
+        cy, cx, r = lobes[p.rnd.randrange(len(lobes))]
+        hx, hy = cx + p.rnd.uniform(-r * 0.8, r * 0.8), cy + p.rnd.uniform(-r * 0.6, r * 0.6)
+        if hy > fy - 6:
+            continue
+        hr = p.rnd.uniform(1.4, 3.6)
+        rings.append([(hx + hr * math.cos(t), hy + hr * 0.8 * math.sin(t)) for t in np.linspace(0, 6.28, 9)])
+    p.strokes(rings, w=0.5, alpha=170, taper=False, wob=0.25)
+    # loose sediment grains
+    p.dots([(p.rnd.uniform(130, 390), p.rnd.uniform(250, fy - 2)) for _ in range(160)], r=0.7, alpha=120)
+    p.dots([(p.rnd.uniform(110, 410), fy + p.rnd.uniform(-2, 2)) for _ in range(30)], r=1.1, alpha=150)
+    return p
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     for name, fn in (("moon-jellyfish", moon_jellyfish), ("barreleye", barreleye),
                      ("humpback-anglerfish", anglerfish), ("dumbo-octopus", dumbo_octopus),
-                     ("mariana-snailfish", snailfish), ("supergiant-amphipod", amphipod)):
+                     ("mariana-snailfish", snailfish), ("supergiant-amphipod", amphipod),
+                     ("gulper-eel", gulper_eel), ("tripodfish", tripodfish),
+                     ("sea-pig", sea_pig), ("xenophyophore", xenophyophore)):
         fn().save(name)
 
 
