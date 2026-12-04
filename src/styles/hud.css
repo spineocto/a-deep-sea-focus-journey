@@ -375,6 +375,7 @@ body.ambient-motion-off .scene[data-zone='4'] .depth-readout { animation: none; 
 .goal-slip {
   display: flex;
   flex-direction: column;
+  flex-shrink: 0; /* never squeezed by the HUD column: the goal must stay readable */
   gap: 4px;
   width: 270px;
   padding: 14px 18px 12px;
@@ -416,10 +417,12 @@ body.ambient-motion-off .scene[data-zone='4'] .depth-readout { animation: none; 
   color: rgba(70, 52, 38, 0.85);
 }
 .goal-input {
+  flex: none;
   font-family: var(--font-hand);
   font-size: 21px;
   line-height: 1.15;
-  height: 2.4em; /* two lines; the text wraps at word boundaries */
+  height: 2.3em; /* starts at two lines, grows with the text (main.ts) */
+  max-height: 6.9em; /* six lines: a 60-character Chinese goal */
   resize: none;
   overflow-y: auto;
   scrollbar-width: none;
@@ -471,3 +474,10 @@ body.ambient-motion-off .scene[data-zone='4'] .depth-readout { animation: none; 
 .goal-pin.show { opacity: 0.2; }
 
 .goal-pin-line { display: block; white-space: nowrap; }
+
+/* Short phones: a wider, smaller-lettered slip so a long goal takes fewer
+   lines and stays clear of the bell. (Placed after the base slip rules.) */
+@media (max-aspect-ratio: 1/1) and (max-height: 740px) {
+  .goal-slip { width: min(88vw, 340px); padding: 10px 16px 8px; }
+  .goal-input { font-size: 18px; }
+}

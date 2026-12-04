@@ -421,6 +421,7 @@ function updateUI(): void {
   const goalInput = document.getElementById('goal-input') as HTMLTextAreaElement | null;
   if (goalInput && document.activeElement !== goalInput && goalInput.value !== goal) {
     goalInput.value = goal;
+    goalInput.dispatchEvent(new Event('focus')); // re-fit the slip to the restored text
   }
 }
 
@@ -610,7 +611,7 @@ function playReturn(): void {
 
 // ---- Pinned goal slip ----------------------------------------------------
 
-const GOAL_PIN_FONT = "500 17px Caveat, 'LXGW WenKai TC', 'Bradley Hand', cursive";
+const GOAL_PIN_FONT = "500 17px Caveat, 'Jason Handwriting 7', 'Bradley Hand', cursive";
 const GOAL_PIN_TEXT_WIDTH = 224; // pin max-width minus its horizontal padding
 let goalPinKey = '';
 let goalPinCtx: CanvasRenderingContext2D | null = null;
@@ -1077,7 +1078,25 @@ function initApp(): void {
   
   // Focus goal slip: saved as you type (sanitized to 60 chars by the controller).
   const goalInputEl = document.getElementById('goal-input') as HTMLTextAreaElement | null;
-  goalInputEl?.addEventListener('input', () => appController.setFocusGoal(goalInputEl.value));
+  // The slip grows with the text (Chinese runs wider than the handwriting
+  // font's Latin), so no line is ever scrolled out of sight.
+  const fitGoalInput = (): void => {
+    if (!goalInputEl) return;
+    goalInputEl.style.height = 'auto';
+    goalInputEl.style.height = `${goalInputEl.scrollHeight}px`;
+  };
+  goalInputEl?.addEventListener('input', () => {
+    appController.setFocusGoal(goalInputEl.value);
+    fitGoalInput();
+  });
+  goalInputEl?.addEventListener('focus', fitGoalInput);
+  // Chinese glyph chunks arrive after the keystroke (font-display: swap), and
+  // the real glyphs are wider than the fallback: re-fit whenever fonts land.
+  if (typeof document !== 'undefined' && document.fonts) {
+    void document.fonts.ready.then(fitGoalInput);
+    document.fonts.addEventListener('loadingdone', fitGoalInput);
+  }
+  fitGoalInput();
   goalInputEl?.addEventListener('keydown', (e) => {
     e.stopPropagation(); // typing must not trigger global shortcuts (Shift+D etc.)
     // Enter while an IME (Zhuyin, Pinyin...) is composing picks a character;

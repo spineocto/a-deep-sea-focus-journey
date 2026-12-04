@@ -84,8 +84,8 @@ export function sampleDiveLogPage(): DiveLogPage {
 const W = 900;
 const H = 1200;
 const INK = '#2a2230';
-const FONT_DISPLAY = "'IM Fell English', Georgia, 'LXGW WenKai TC', serif";
-const FONT_HAND = "Caveat, 'LXGW WenKai TC', 'Bradley Hand', cursive";
+const FONT_DISPLAY = "'IM Fell English', Georgia, 'Jason Handwriting 7', serif";
+const FONT_HAND = "Caveat, 'Jason Handwriting 7', 'Bradley Hand', cursive";
 
 function loadImage(url: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
