@@ -306,4 +306,28 @@ describe('Codex Manager', () => {
       );
     });
   });
+
+  describe('duplicate rotation', () => {
+    it('cycles through every reached card at the bottom instead of repeating one', () => {
+      const state = stateWith(NORMAL_IDS);
+      const seen: string[] = [];
+      for (let i = 0; i < NORMAL_IDS.length; i++) {
+        const r = codexManager.selectCardForRound(10900, state, false);
+        expect(r.isDuplicate).toBe(true);
+        seen.push(r.card.id);
+      }
+      expect(new Set(seen).size).toBe(NORMAL_IDS.length);
+      expect(seen[0]).toBe('xenophyophore'); // ties go to the deepest
+    });
+
+    it('never records a card deeper than the bell has reached', () => {
+      const state = stateWith(['moon-jellyfish', 'barreleye']);
+      for (let i = 0; i < 6; i++) {
+        const r = codexManager.selectCardForRound(500, state, false);
+        expect(['moon-jellyfish', 'barreleye']).toContain(r.card.id);
+      }
+      expect(count(state, 'moon-jellyfish')).toBe(4);
+      expect(count(state, 'barreleye')).toBe(4);
+    });
+  });
 });

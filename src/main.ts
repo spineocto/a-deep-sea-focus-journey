@@ -663,10 +663,16 @@ function showDiveLog(page: DiveLogPage): void {
   overlay.classList.add('active');
 }
 
+/** Runs once when the open log page is closed (the ending closes the book next). */
+let afterLogClose: (() => void) | null = null;
+
 function hideDiveLog(): void {
   document.getElementById('dive-log')?.classList.remove('active');
   shownLogPage = null;
   releaseBreakClock();
+  const next = afterLogClose;
+  afterLogClose = null;
+  next?.();
 }
 
 /** Show the page written at the end of a round, once no card is on screen. */
@@ -943,8 +949,17 @@ function initApp(): void {
     // Real ending (first time at 10,900 m): the book closes over the
     // ENDING screen, which is already waiting underneath.
     const realState = appController.getState().stateMachine.getState();
+    // The last log page comes first, then the book shuts, so CONTINUE goes
+    // straight back to the sea instead of reopening the finished round.
     if (realState === AppState.ENDING && !document.getElementById('card-signal')?.classList.contains('hidden')) {
-      playBackCover();
+      const lastPage = pendingLogPage;
+      if (lastPage) {
+        pendingLogPage = null;
+        afterLogClose = () => playBackCover();
+        showDiveLog(lastPage);
+      } else {
+        playBackCover();
+      }
     }
   });
   const revealParam = urlParams.get('reveal');
@@ -986,6 +1001,7 @@ function initApp(): void {
     clearSceneDemos();
     setDepthOverride(null);
     releaseAndClose();
+    afterLogClose = null;
     hideDiveLog();
     if (debugCardOpen) {
       debugCardOpen = false;

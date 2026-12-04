@@ -240,11 +240,18 @@ class CodexManagerImpl implements CodexManager {
       return this.unlockOrMarkDuplicate(next, codexState);
     }
 
-    // 2. 已達深度的卡片都解鎖了 → 重複紀錄：已解鎖、已達深度中最深的那張
+    // 2. 已達深度的卡片都解鎖了 → 重複紀錄：輪流記錄已達深度的物種
+    //    （紀錄次數最少的那張；平手時選最深的），到底之後不會每輪都是同一張
     const reachableUnlocked = reachable.filter(c => unlockedIds.has(c.id));
     if (reachableUnlocked.length > 0) {
-      const deepest = reachableUnlocked.reduce((p, c) => (c.unlockDepth > p.unlockDepth ? c : p));
-      return this.unlockOrMarkDuplicate(deepest, codexState);
+      const count = (id: string): number =>
+        codexState.unlockedCards.find(u => u.cardId === id)?.obtainedCount ?? 0;
+      const pick = reachableUnlocked.reduce((p, c) => {
+        const dc = count(c.id) - count(p.id);
+        if (dc !== 0) return dc < 0 ? c : p;
+        return c.unlockDepth > p.unlockDepth ? c : p;
+      });
+      return this.unlockOrMarkDuplicate(pick, codexState);
     }
 
     // 理論上不會到這裡（Moon jellyfish 的 unlockDepth 是 0，第一輪一定拿得到）
