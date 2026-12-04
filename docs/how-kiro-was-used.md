@@ -86,3 +86,15 @@ The split in practice: anything with a correct answer (timer math, persistence
 migration, the zone→sound mix) went through a spec and unit tests; anything with
 only a *right feel* went through the vibe loop, fenced in by the steering rules
 so it stayed on-style.
+
+## The demo video
+
+Kiro also produced the submission video. It drove the live site in headless
+Chrome (puppeteer-core), using the debug URLs above plus a seeded demo save
+near 10,900 m to reach the ending in seconds instead of hours, and captured
+JPEG frames at 2560×1440 with their timestamps. Captions are rendered with
+Pillow in the app's own serif and overlaid with ffmpeg. The soundtrack is
+composed in code: a numpy synthesizer plays a detuned music-box motif in
+D minor at 56 BPM, timed so each depth-zone cut lands on a downbeat, over pads
+and a low pulse that falter during the distraction and return when you do. The
+only sample is the app's own sonar ping. No third-party music or footage.

@@ -6,7 +6,9 @@ Built with [Kiro](https://kiro.dev) for **Kiroween 2026**, Costume Contest categ
 
 **Live demo:** https://spineocto.github.io/a-deep-sea-focus-journey/
 
-**Demo video:** _coming soon_
+**Demo video:** https://youtu.be/fg03wfZuFFI (2:31, English captions)
+
+[![Watch the demo](docs/preview/thumbnail.jpg)](https://youtu.be/fg03wfZuFFI)
 
 ![The storybook cover](docs/preview/round5-cover-closed.png)
 
