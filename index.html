@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#02050a" />
     <link rel="icon" href="data:," />
     <title>Deep Sea Focus Journey</title>
-    <script type="module" crossorigin src="/a-deep-sea-focus-journey/assets/index-OSiR38lc.js"></script>
-    <link rel="stylesheet" crossorigin href="/a-deep-sea-focus-journey/assets/index-DhsfidnW.css">
+    <script type="module" crossorigin src="/a-deep-sea-focus-journey/assets/index-CEmD4IoZ.js"></script>
+    <link rel="stylesheet" crossorigin href="/a-deep-sea-focus-journey/assets/index-C4LXR_H1.css">
   </head>
   <body>
     <main id="app" class="scene" data-mood="normal" data-state="IDLE" data-zone="0">
@@ -140,6 +140,9 @@
             <button id="duration-25" class="quiet" data-duration="25"><span class="num">25</span> min</button>
             <button id="duration-45" class="quiet" data-duration="45"><span class="num">45</span> min</button>
           </div>
+          <!-- While diving, the slip stays right here, faint, under the timer
+               (not in a corner: the deep zones' eye lives up there). -->
+          <div id="goal-pin" class="goal-pin" aria-hidden="true"><span id="goal-pin-text"></span></div>
           <div class="actions">
             <button id="start-button" class="primary hidden">START DESCENT</button>
             <button id="abandon-button" class="quiet hidden">ABANDON</button>
@@ -153,9 +156,6 @@
 
       <!-- Shown briefly when you return after looking away. Never blocks the timer. -->
       <div id="return-line" class="return-line" aria-hidden="true">you came back</div>
-
-      <!-- The slip, pinned faintly in a corner while diving. -->
-      <div id="goal-pin" class="goal-pin" aria-hidden="true"><span id="goal-pin-text"></span></div>
 
       <div class="corner corner-right corner-group">
         <button id="sound-toggle" class="quiet faint" aria-pressed="false">SOUND OFF</button>
