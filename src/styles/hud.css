@@ -380,9 +380,17 @@ body.ambient-motion-off .scene[data-zone='4'] .depth-readout { animation: none; 
   padding: 14px 18px 12px;
   color: var(--ink);
   /* a torn scrap of the journal's own paper, not a flat card */
-  background: #e3d9ba url('../../art/out/paper.webp') 0 0 / 512px repeat;
-  background-blend-mode: soft-light;
-  box-shadow: inset 0 0 22px rgba(120, 92, 58, 0.22);
+  /* aged: yellowed toward the torn edges, a couple of faint foxing spots */
+  background:
+    radial-gradient(ellipse 9% 22% at 84% 70%, rgba(150, 104, 46, 0.22), transparent 70%),
+    radial-gradient(ellipse 6% 14% at 12% 30%, rgba(150, 104, 46, 0.18), transparent 70%),
+    radial-gradient(ellipse 4% 9% at 58% 82%, rgba(130, 86, 36, 0.16), transparent 70%),
+    radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(176, 132, 62, 0.42) 100%),
+    url('../../art/out/paper.webp') 0 0 / 512px repeat,
+    #e3d9ba;
+  background-blend-mode: multiply, multiply, multiply, multiply, soft-light;
+  /* darker, browned rim right at the torn edge */
+  box-shadow: inset 0 0 10px rgba(120, 78, 30, 0.38), inset 0 0 26px rgba(150, 104, 46, 0.22);
   clip-path: polygon(
     0% 9%, 4% 5%, 9% 8%, 15% 3%, 22% 7%, 30% 2%, 37% 6%, 45% 1%, 53% 6%, 61% 2%,
     68% 7%, 76% 3%, 83% 8%, 90% 2%, 96% 6%, 100% 3%,
@@ -443,8 +451,16 @@ body.ambient-motion-off .scene[data-zone='4'] .depth-readout { animation: none; 
   text-transform: none;
   letter-spacing: 0;
   color: var(--ink);
-  background: #e3d9ba url('../../art/out/paper.webp') 0 0 / 512px repeat;
-  background-blend-mode: soft-light;
+  /* aged: yellowed toward the torn edges, a couple of faint foxing spots */
+  background:
+    radial-gradient(ellipse 9% 22% at 84% 70%, rgba(150, 104, 46, 0.22), transparent 70%),
+    radial-gradient(ellipse 6% 14% at 12% 30%, rgba(150, 104, 46, 0.18), transparent 70%),
+    radial-gradient(ellipse 4% 9% at 58% 82%, rgba(130, 86, 36, 0.16), transparent 70%),
+    radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(176, 132, 62, 0.42) 100%),
+    url('../../art/out/paper.webp') 0 0 / 512px repeat,
+    #e3d9ba;
+  background-blend-mode: multiply, multiply, multiply, multiply, soft-light;
+  box-shadow: inset 0 0 8px rgba(120, 78, 30, 0.38);
   clip-path: polygon(0% 12%, 8% 4%, 20% 10%, 34% 2%, 50% 9%, 66% 3%, 80% 10%, 92% 4%, 100% 9%,
     99% 50%, 100% 92%, 88% 98%, 72% 92%, 56% 99%, 40% 93%, 24% 99%, 10% 93%, 0% 98%, 1% 52%);
   transform: rotate(1.6deg);
