@@ -301,7 +301,7 @@ button:disabled {
   .corner-group { gap: 16px; } /* fits beside the wordmark on a phone */
 }
 @media (max-aspect-ratio: 1/1) and (max-width: 400px) {
-  .wordmark { font-size: 13px; }
+  .wordmark { font-size: 13px; flex-direction: column; gap: 2px; } /* DEMO tag sits under the name, clear of SOUND */
   /* the serif labels are wider than the old sans: tighten them beside the wordmark */
   .corner-group { gap: 12px; }
   .corner-group button.quiet { font-size: 11px; letter-spacing: 0.14em; }
@@ -441,11 +441,10 @@ body.ambient-motion-off .scene[data-zone='4'] .depth-readout { animation: none; 
 }
 .goal-input::placeholder { color: rgba(60, 46, 36, 0.35); }
 
-/* Pinned faintly in the top-right corner while the bell descends. */
+/* While the bell descends the slip stays where it was written, under the
+   timer, faint. It never moves to a corner (the eye lives top-right). */
 .goal-pin {
-  position: absolute;
-  top: 74px;
-  right: 40px;
+  display: none;
   max-width: 248px; /* 224px of text plus padding; see GOAL_PIN_TEXT_WIDTH in main.ts */
   padding: 6px 12px;
   font-family: var(--font-hand);
@@ -466,12 +465,21 @@ body.ambient-motion-off .scene[data-zone='4'] .depth-readout { animation: none; 
   box-shadow: inset 0 0 8px rgba(120, 78, 30, 0.38);
   clip-path: polygon(0% 12%, 8% 4%, 20% 10%, 34% 2%, 50% 9%, 66% 3%, 80% 10%, 92% 4%, 100% 9%,
     99% 50%, 100% 92%, 88% 98%, 72% 92%, 56% 99%, 40% 93%, 24% 99%, 10% 93%, 0% 98%, 1% 52%);
-  transform: rotate(1.6deg);
-  opacity: 0;
+  transform: rotate(-1.6deg);
   pointer-events: none;
-  transition: opacity 1.6s var(--ease-slow);
 }
-.goal-pin.show { opacity: 0.2; }
+.goal-pin.show {
+  display: block;
+  opacity: 0.32;
+  animation: goal-pin-settle 1.6s var(--ease-slow) both;
+}
+@keyframes goal-pin-settle {
+  from { opacity: 0.9; }
+  to { opacity: 0.32; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .goal-pin.show { animation: none; }
+}
 
 .goal-pin-line { display: block; white-space: nowrap; }
 
